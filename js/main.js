@@ -187,24 +187,6 @@ const PORTAL_ORIGIN = "";
     });
   }
 
-  /* Video facade: load YouTube only when asked --------------------------- */
-
-  function setupVideo() {
-    document.querySelectorAll("[data-video]").forEach((facade) => {
-      facade.addEventListener("click", () => {
-        const id = facade.getAttribute("data-video");
-        const origin = encodeURIComponent(window.location.origin);
-        const iframe = document.createElement("iframe");
-        iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1&origin=${origin}`;
-        iframe.title = "Alineplane demo";
-        iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-        iframe.allowFullscreen = true;
-        iframe.referrerPolicy = "strict-origin-when-cross-origin";
-        facade.replaceWith(iframe);
-        iframe.focus();
-      });
-    });
-  }
 
   /* Flow diagram animation ----------------------------------------------- */
 
@@ -654,7 +636,6 @@ const PORTAL_ORIGIN = "";
     setupAnalyticsClicks();
     setupRepoForm();
     setupSignupForm();
-    setupVideo();
     setupReveal();
     setupCanvas();
     setupFlowDiagram();
