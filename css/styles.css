@@ -266,6 +266,11 @@ p { text-wrap: pretty; }
   font-size: 1.0625rem;
   font-weight: 600;
 }
+.btn-lg svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
 .btn-block { width: 100%; }
 
 /* Header ----------------------------------------------------------------- */
@@ -1409,17 +1414,6 @@ html:not(.js) .flow-step {
   height: auto;
 }
 
-.logo-lockup path {
-  stroke: currentColor;
-  stroke-dasharray: 1000;
-  stroke-dashoffset: 1000;
-  animation: logo-draw 2s ease-out forwards 0.3s;
-}
-
-@keyframes logo-draw {
-  to { stroke-dashoffset: 0; }
-}
-
 .logo-lockup-sm {
   display: block;
   height: auto;
@@ -1430,13 +1424,5 @@ html:not(.js) .flow-step {
   .logo-lockup {
     width: 140px;
     height: auto;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .logo-lockup path { 
-    animation: none; 
-    stroke-dashoffset: 0; 
-    stroke-dasharray: none;
   }
 }
