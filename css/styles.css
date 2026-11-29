@@ -220,10 +220,14 @@ p { text-wrap: pretty; }
 
 .btn-secondary {
   background: transparent;
-  border-color: var(--line-strong);
-  color: var(--text);
+  border-color: var(--copper);
+  color: var(--copper);
 }
-.btn-secondary:hover { border-color: var(--text); }
+.btn-secondary:hover {
+  border-color: var(--copper-hover);
+  color: var(--copper-hover);
+  background: rgba(200, 105, 59, 0.08);
+}
 
 .btn-sm { min-height: 40px; padding: 0 16px; font-size: 0.9rem; }
 .btn-block { width: 100%; }
@@ -637,6 +641,7 @@ p { text-wrap: pretty; }
 }
 .repo-form input::placeholder { color: var(--faint); }
 .repo-form .btn { flex-shrink: 0; }
+.repo-form .btn-secondary svg { width: 14px; height: 14px; }
 .repo-form.is-invalid { border-color: var(--copper); }
 
 .hero-meta {
