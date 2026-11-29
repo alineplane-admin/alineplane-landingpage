@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 258 145" width="228" height="128" fill="none" role="img" aria-label="Alineplane mark" shape-rendering="geometricPrecision">
+  <!-- Flight-levels mark: three staggered bars with rounded noses and wingtip tapers. No wordmark. -->
+  <g transform="translate(12,12)">
+  <path fill="#C8693B" d="M65,0 A13,13 0 0 0 65,26 L134,26 C168,26 222,14.95 234,13 C222,11.05 168,0 134,0 Z"/>
+  <path fill="#8FB59A" d="M39,47.5 A13,13 0 0 0 39,73.5 L118,73.5 C158,73.5 222,62.45 234,60.5 C222,58.55 158,47.5 118,47.5 Z"/>
+  <path fill="#F2EDE3" d="M13,95 A13,13 0 0 0 13,121 L100,121 C148,121 222,109.95 234,108 C222,106.05 148,95 100,95 Z"/>
+  </g>
+</svg>
