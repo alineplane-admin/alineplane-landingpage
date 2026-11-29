@@ -215,21 +215,26 @@ p { text-wrap: pretty; }
 .btn:active { transform: scale(0.97); }
 .btn:disabled { opacity: 0.6; cursor: progress; pointer-events: none; }
 
-.btn-primary { background: var(--copper); color: var(--forest); }
+.btn-primary { background: var(--copper); color: var(--cream); }
 .btn-primary:hover { background: var(--copper-hover); }
 
 .btn-secondary {
   background: transparent;
-  border-color: var(--copper);
-  color: var(--copper);
+  border-color: var(--line-strong);
+  color: var(--text);
 }
 .btn-secondary:hover {
-  border-color: var(--copper-hover);
-  color: var(--copper-hover);
-  background: rgba(200, 105, 59, 0.08);
+  border-color: var(--text);
+  background: var(--surface);
 }
 
 .btn-sm { min-height: 40px; padding: 0 16px; font-size: 0.9rem; }
+.btn-lg {
+  min-height: 56px;
+  padding: 0 32px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
 .btn-block { width: 100%; }
 
 /* Header ----------------------------------------------------------------- */
@@ -616,20 +621,28 @@ p { text-wrap: pretty; }
   color: var(--muted);
 }
 
-.repo-form {
+.hero-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 560px;
+  margin-top: 36px;
+}
+
+.repo-form-inline {
   display: flex;
   gap: 8px;
   width: 100%;
-  max-width: 520px;
-  margin-top: 36px;
   padding: 6px;
   border: 1px solid var(--line-strong);
   border-radius: 14px;
   background: var(--surface);
   transition: border-color 0.2s;
 }
-.repo-form:focus-within { border-color: var(--sage); }
-.repo-form input {
+.repo-form-inline:focus-within { border-color: var(--sage); }
+.repo-form-inline input {
   flex: 1;
   min-width: 0;
   padding: 0 12px;
@@ -639,10 +652,9 @@ p { text-wrap: pretty; }
   font-size: 0.9rem;
   outline: none;
 }
-.repo-form input::placeholder { color: var(--faint); }
-.repo-form .btn { flex-shrink: 0; }
-.repo-form .btn-secondary svg { width: 14px; height: 14px; }
-.repo-form.is-invalid { border-color: var(--copper); }
+.repo-form-inline input::placeholder { color: var(--faint); }
+.repo-form-inline .btn { flex-shrink: 0; }
+.repo-form-inline.is-invalid { border-color: var(--copper); }
 
 .hero-meta {
   display: flex;
@@ -840,57 +852,6 @@ p { text-wrap: pretty; }
 
 /* Video ------------------------------------------------------------------ */
 
-.video {
-  position: relative;
-  max-width: 940px;
-  margin: 0 auto;
-  border: 1px solid var(--line-strong);
-  border-radius: 16px;
-  overflow: hidden;
-  background: #000;
-  aspect-ratio: 16 / 9;
-}
-.video iframe { display: block; width: 100%; height: 100%; border: 0; }
-
-.video-facade {
-  position: relative;
-  display: block;
-  width: 100%; height: 100%;
-  border: 0;
-  background: #000;
-  cursor: pointer;
-}
-.video-facade img {
-  width: 100%; height: 100%;
-  object-fit: cover;
-  opacity: 0.72;
-  transition: opacity 0.3s, transform 0.6s var(--ease);
-}
-.video-facade:hover img { opacity: 0.85; transform: scale(1.015); }
-.video-play {
-  position: absolute;
-  left: 50%; top: 50%;
-  display: grid;
-  place-items: center;
-  width: 76px; height: 76px;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: var(--copper);
-  color: var(--forest);
-  transition: transform 0.3s var(--ease);
-}
-.video-play svg { width: 28px; height: 28px; margin-left: 3px; }
-.video-facade:hover .video-play { transform: translate(-50%, -50%) scale(1.06); }
-.video-len {
-  position: absolute;
-  right: 16px; bottom: 16px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(15, 26, 23, 0.8);
-  color: var(--cream);
-  font-size: 0.8125rem;
-  font-weight: 500;
-}
 
 /* How it works - Flow diagram ------------------------------------------- */
 
@@ -1301,8 +1262,11 @@ html:not(.js) .flow-step {
 
   .hero { padding: 56px 0 80px; }
   .pill { font-size: 0.8125rem; }
-  .repo-form { flex-direction: column; padding: 8px; }
-  .repo-form input { height: 44px; font-size: max(16px, 0.9rem); }
+  .hero-actions { gap: 12px; }
+  .hero-actions .btn-lg { width: 100%; }
+  .repo-form-inline { flex-direction: column; padding: 8px; }
+  .repo-form-inline input { height: 44px; font-size: max(16px, 0.9rem); }
+  .repo-form-inline .btn { width: 100%; }
   .hero-meta { flex-direction: column; gap: 12px; }
 
   .hero-asymmetric .hero-content {

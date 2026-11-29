@@ -142,15 +142,17 @@
           </p>
         </div>
 
-        <form class="repo-form reveal" id="repo-form" data-portal-path="/analyze" novalidate>
-          <label class="sr-only" for="hero-repo">Public GitHub repository URL</label>
-          <input id="hero-repo" name="repo" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="github.com/your-org/your-app" required>
-          <button type="submit" class="btn btn-primary" data-event="analyze_click">Get my plan</button>
-          <a href="https://www.youtube.com/watch?v=TxvaQ2jGvU4" target="_blank" rel="noopener" class="btn btn-secondary" data-event="watch_demo_click">
+        <div class="hero-actions reveal">
+          <a href="https://www.youtube.com/watch?v=TxvaQ2jGvU4" target="_blank" rel="noopener" class="btn btn-primary btn-lg" data-event="watch_demo_click">
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z" fill="currentColor"/></svg>
             Watch demo
           </a>
-        </form>
+          <form class="repo-form-inline" id="repo-form" data-portal-path="/analyze" novalidate>
+            <label class="sr-only" for="hero-repo">Public GitHub repository URL</label>
+            <input id="hero-repo" name="repo" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="github.com/your-org/your-app" required>
+            <button type="submit" class="btn btn-secondary" data-event="analyze_click">Get my plan</button>
+          </form>
+        </div>
 
         <p class="hero-meta reveal">
           <span>Nothing is created until you approve.</span>
@@ -229,24 +231,6 @@
     </section>
 
     <!-- Demo video -->
-    <section class="section" id="demo">
-      <div class="container">
-        <div class="section-head">
-          <p class="eyebrow reveal">See it in action</p>
-          <h2 class="reveal">Repo in. Plan, diagram, and proof out.</h2>
-        </div>
-        <div class="video reveal">
-          <iframe
-            src="https://www.youtube.com/embed/TxvaQ2jGvU4?autoplay=1&mute=1&loop=1&playlist=TxvaQ2jGvU4&playsinline=1&rel=0&modestbranding=1"
-            title="Alineplane demo"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allow="autoplay; encrypted-media; picture-in-picture"
-            loading="lazy"
-            style="border: 0; width: 100%; height: 100%; position: absolute; top: 0; left: 0;"
-          ></iframe>
-        </div>
-      </div>
-    </section>
 
     <!-- Problem -->
     <section class="section paper" id="problem">
