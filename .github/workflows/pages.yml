@@ -31,6 +31,8 @@ jobs:
         run: |
           mkdir -p _site
           cp -r css js assets index.html og.png CNAME .nojekyll robots.txt sitemap.xml favicon.ico favicon.svg apple-touch-icon.png icon-512.png _site/
+          # Verify ap-scans files are included
+          ls -la css/ap-scans.css js/ap-scans.js || echo "Warning: ap-scans files missing"
           ls -la _site/
 
       - name: Upload artifact

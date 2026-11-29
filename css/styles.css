@@ -613,6 +613,18 @@ code {
   }
 }
 
+/* Video section ---------------------------------------------------------- */
+
+.video {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+
 /* Clearance steps -------------------------------------------------------- */
 
 .clearance-steps {
