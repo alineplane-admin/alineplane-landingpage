@@ -1364,3 +1364,22 @@ html:not(.js) .flow-step {
   .compare td.is-us { padding-top: 12px; border-top: 1px solid var(--line); }
   .compare td.is-us::before { color: var(--sage); }
 }
+
+/* Logo lockup adjustments */
+.logo-lockup {
+  display: block;
+  height: auto;
+}
+
+.logo-lockup-sm {
+  display: block;
+  height: auto;
+  opacity: 0.9;
+}
+
+@media (max-width: 640px) {
+  .logo-lockup {
+    width: 140px;
+    height: auto;
+  }
+}
