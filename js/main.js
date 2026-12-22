@@ -1,6 +1,6 @@
 /**
- * Paste the Google Apps Script web-app URL here after you deploy
- * scripts/leads-apps-script.js (see _IDP docs/LEADS.md).
+ * Google Apps Script web-app URL that receives leads
+ * (scripts/leads-apps-script.js in _IDP, see docs/LEADS.md there).
  * When the portal is hosted, point this at POST /api/leads instead.
  */
 const SIGNUP_ENDPOINT = "https://script.google.com/macros/s/AKfycbwyi_qurfZS4Ny6D4klfi8mFqtb6paxybg7CeMZSI3MvpDW3w5-TAGc8ovOJBnSbOZ2YQ/exec";
@@ -13,17 +13,19 @@ const SIGNUP_ENDPOINT = "https://script.google.com/macros/s/AKfycbwyi_qurfZS4Ny6
 const PORTAL_ORIGIN = "";
 
 (function () {
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  "use strict";
 
-  /* Analytics ------------------------------------------------------------ */
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const $ = (selector, scope) => (scope || document).querySelector(selector);
+  const $$ = (selector, scope) => [...(scope || document).querySelectorAll(selector)];
+  const REPO_HINT = "Enter a public GitHub repo, like github.com/your-org/your-app";
+
+  /* Analytics ------------------------------------------------------------- */
 
   function track(eventName, extra) {
-    const payload = Object.assign({ event: eventName }, extra || {});
     window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push(payload);
-    if (typeof window.gtag === "function") {
-      window.gtag("event", eventName, extra || {});
-    }
+    window.dataLayer.push(Object.assign({ event: eventName }, extra || {}));
+    if (typeof window.gtag === "function") window.gtag("event", eventName, extra || {});
   }
 
   function setupAnalyticsClicks() {
@@ -37,14 +39,7 @@ const PORTAL_ORIGIN = "";
     });
   }
 
-  /* Portal --------------------------------------------------------------- */
-
-  function portalOrigin() {
-    if (PORTAL_ORIGIN) return PORTAL_ORIGIN.replace(/\/$/, "");
-    const meta = document.querySelector('meta[name="alineplane-portal"]');
-    const fromMeta = meta && meta.getAttribute("content");
-    return fromMeta ? fromMeta.replace(/\/$/, "") : "";
-  }
+  /* Shared form helpers ---------------------------------------------------- */
 
   /** Accepts "github.com/org/app", "https://github.com/org/app(.git)", etc. */
   function normalizeRepo(raw) {
@@ -53,595 +48,388 @@ const PORTAL_ORIGIN = "";
     return match ? `https://github.com/${match[1]}/${match[2]}` : "";
   }
 
-  function setupRepoForm() {
-    const form = document.getElementById("repo-form");
-    if (!form) return;
-    const input = form.querySelector("input");
+  function setFieldError(input, message) {
+    const el = document.getElementById(input.id === "hero-repo" ? "hero-repo-error" : `${input.id}-error`);
+    if (message) input.setAttribute("aria-invalid", "true");
+    else input.removeAttribute("aria-invalid");
+    if (!el) return;
+    el.textContent = message || "";
+    el.hidden = !message;
+  }
 
-    input.addEventListener("input", () => {
-      input.setCustomValidity("");
-      form.classList.remove("is-invalid");
-    });
+  function goTo(el, focusEl) {
+    el.scrollIntoView({ behavior: reduced.matches ? "auto" : "smooth" });
+    if (focusEl) window.setTimeout(() => focusEl.focus({ preventScroll: true }), reduced.matches ? 0 : 600);
+  }
+
+  /* Hero repo form --------------------------------------------------------- */
+
+  function portalOrigin() {
+    const meta = $('meta[name="alineplane-portal"]');
+    return (PORTAL_ORIGIN || (meta && meta.content) || "").replace(/\/$/, "");
+  }
+
+  function setupRepoForm() {
+    const form = $("#repo-form");
+    const input = $("input", form);
+    input.addEventListener("input", () => setFieldError(input, ""));
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       const repo = normalizeRepo(input.value);
       if (!repo) {
-        form.classList.add("is-invalid");
-        input.setCustomValidity("Enter a public GitHub repo, like github.com/your-org/your-app");
-        input.reportValidity();
+        setFieldError(input, REPO_HINT);
+        input.focus();
         return;
       }
-
+      setFieldError(input, "");
       track("analyze_click", { repo });
 
       const origin = portalOrigin();
-      const path = form.getAttribute("data-portal-path") || "/analyze";
       if (origin) {
-        window.location.href = `${origin}${path}?repo=${encodeURIComponent(repo)}`;
+        window.location.href = `${origin}${form.dataset.portalPath || "/analyze"}?repo=${encodeURIComponent(repo)}`;
         return;
       }
 
       // No hosted analyzer yet: carry the repo into the review form.
-      const reviewRepo = document.getElementById("repo");
-      const name = document.getElementById("name");
-      if (reviewRepo) reviewRepo.value = repo;
-      document.getElementById("review").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
-      if (name) window.setTimeout(() => name.focus({ preventScroll: true }), reducedMotion ? 0 : 600);
+      const reviewRepo = $("#repo");
+      reviewRepo.value = repo;
+      setFieldError(reviewRepo, "");
+      goTo($("#review"), $("#name"));
     });
+
+    $$("[data-focus-repo]").forEach((link) => link.addEventListener("click", (event) => {
+      event.preventDefault();
+      window.scrollTo({ top: 0, behavior: reduced.matches ? "auto" : "smooth" });
+      window.setTimeout(() => input.focus({ preventScroll: true }), reduced.matches ? 0 : 600);
+    }));
   }
 
-  /* Lead form ------------------------------------------------------------ */
+  /* Review form ------------------------------------------------------------ */
 
   function payloadFromForm(form, source) {
     const data = new FormData(form);
+    const text = (key) => String(data.get(key) || "").trim();
     return {
-      name: String(data.get("name") || ""),
-      email: String(data.get("email") || "").trim(),
-      company: String(data.get("company") || ""),
-      cloud: String(data.get("cloud") || ""),
-      repo: String(data.get("repo") || "").trim(),
+      name: text("name"),
+      email: text("email"),
+      company: text("company"),
+      cloud: text("cloud"),
+      repo: text("repo"),
       source,
       pageUrl: window.location.href,
     };
   }
 
-  function isHoneypotFilled(form) {
-    const bait = form.querySelector('input[name="website"]');
-    return Boolean(bait && String(bait.value || "").trim());
-  }
-
-  function showFormError(form, message) {
-    let el = form.querySelector("[data-signup-error]");
-    if (!el) {
-      el = document.createElement("p");
-      el.dataset.signupError = "true";
-      el.className = "signup-error";
-      el.setAttribute("role", "alert");
-      form.appendChild(el);
-    }
-    el.hidden = false;
-    el.textContent = message;
-  }
-
   async function submitLead(form, source) {
-    if (!SIGNUP_ENDPOINT) {
-      throw new Error("Sign-up is not configured yet. Set SIGNUP_ENDPOINT in js/main.js.");
+    const failed = "That didn’t send. Try again, or email hello@alineplane.com.";
+    let response;
+    try {
+      response = await fetch(SIGNUP_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payloadFromForm(form, source)),
+      });
+    } catch (err) {
+      throw new Error(failed);
     }
-    const response = await fetch(SIGNUP_ENDPOINT, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payloadFromForm(form, source)),
-    });
-    if (!response.ok && response.type !== "opaque") {
-      throw new Error("Could not send that request. Try again in a moment.");
-    }
+    if (!response.ok && response.type !== "opaque") throw new Error(failed);
+    // Apps Script answers 200 even when its own handler reports a failure.
+    const result = await response.json().catch(() => null);
+    if (result && result.ok === false) throw new Error(failed);
+  }
+
+  function fieldProblem(input) {
+    const value = input.value.trim();
+    if (input.id === "repo") return value && !normalizeRepo(value) ? REPO_HINT : "";
+    if (!value) return { name: "Enter your name", email: "Enter your work email", company: "Enter your company" }[input.id];
+    if (input.type === "email" && !input.checkValidity()) return "Enter a full email address, like you@company.com";
+    return "";
   }
 
   function setupSignupForm() {
-    const form = document.getElementById("signup-form");
-    const success = document.getElementById("signup-success");
-    if (!form || !success) return;
+    const form = $("#signup-form");
+    const success = $("#signup-success");
+    const formError = $("[data-signup-error]", form);
+    const button = $("button[type='submit']", form);
+    const inputs = ["repo", "name", "email", "company"].map((id) => document.getElementById(id));
 
-    const repoInput = form.querySelector("#repo");
-    if (repoInput) {
-      repoInput.addEventListener("input", () => {
-        repoInput.setCustomValidity("");
-      });
-    }
+    inputs.forEach((input) => {
+      input.addEventListener("input", () => input.hasAttribute("aria-invalid") && setFieldError(input, fieldProblem(input)));
+    });
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
+      if (button.disabled) return;
+      formError.hidden = true;
 
-      if (repoInput) {
-        const repoValue = repoInput.value.trim();
-        if (repoValue && !normalizeRepo(repoValue)) {
-          repoInput.setCustomValidity("Enter a public GitHub repo, like github.com/your-org/your-app");
-          repoInput.reportValidity();
-          return;
-        }
-        repoInput.setCustomValidity("");
-      }
-
-      if (!form.checkValidity()) {
-        form.reportValidity();
-        return;
-      }
+      inputs.forEach((input) => setFieldError(input, fieldProblem(input)));
+      const firstBad = inputs.find((input) => input.hasAttribute("aria-invalid"));
+      if (firstBad) return firstBad.focus();
 
       const done = () => {
         track("book_review_submit");
         form.hidden = true;
         success.hidden = false;
+        success.focus();
       };
-      if (isHoneypotFilled(form)) return done();
+      if ($('input[name="website"]', form).value.trim()) return done();
 
-      const button = form.querySelector("button[type='submit']");
-      if (button) button.disabled = true;
+      button.disabled = true;
+      button.textContent = "Sending…";
       try {
         await submitLead(form, "book_review");
         done();
       } catch (err) {
-        showFormError(form, err instanceof Error ? err.message : "Could not send that request.");
-        if (button) button.disabled = false;
+        formError.textContent = err.message;
+        formError.hidden = false;
+        button.disabled = false;
+        button.textContent = "Book the review";
       }
     });
   }
 
+  /* Tier finder ------------------------------------------------------------ */
 
-  /* Flow diagram animation ----------------------------------------------- */
-
-  function setupFlowDiagram() {
-    const diagram = document.getElementById("flow-diagram");
-    if (!diagram) return;
-
-    const steps = diagram.querySelectorAll(".flow-step");
-
-    function showAllSteps() {
-      steps.forEach((step) => step.classList.add("is-visible"));
-    }
-
-    if (reducedMotion || !("IntersectionObserver" in window)) {
-      showAllSteps();
-      return;
-    }
-
-    function animateFlow() {
-      // Animate steps appearing
-      steps.forEach((step) => step.classList.add("is-visible"));
-      
-      // Pulse icons as steps appear
-      steps.forEach((step, i) => {
-        if (i > 0) {
-          setTimeout(() => {
-            step.classList.add("is-active");
-            setTimeout(() => step.classList.remove("is-active"), 600);
-          }, i * 250);
-        }
-      });
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            observer.disconnect();
-            animateFlow();
-          }
-        });
-      },
-      { threshold: 0.3 }
-    );
-
-    observer.observe(diagram);
-  }
-
-  /* Motion --------------------------------------------------------------- */
-
-  function setupReveal() {
-    const els = document.querySelectorAll(".reveal");
-    const showAll = () => els.forEach((el) => el.classList.add("is-visible"));
-    if (reducedMotion || !("IntersectionObserver" in window)) return showAll();
-
-    // Stagger siblings that enter together.
-    const groups = new Map();
-    els.forEach((el) => {
-      const list = groups.get(el.parentElement) || [];
-      list.push(el);
-      groups.set(el.parentElement, list);
-    });
-    groups.forEach((list) => list.forEach((el, i) => el.style.setProperty("--reveal-d", `${Math.min(i, 5) * 0.07}s`)));
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const el = entry.target;
-          el.classList.add("is-visible");
-          observer.unobserve(el);
-        });
-      },
-      { rootMargin: "0px 0px -8% 0px" }
-    );
-    els.forEach((el) => observer.observe(el));
-
-    // Never leave on-screen content hidden if the observer misfires.
-    window.setTimeout(() => {
-      document.querySelectorAll(".reveal:not(.is-visible)").forEach((el) => {
-        if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add("is-visible");
-      });
-    }, 2500);
-  }
-
-  /* Canvas: repo → services → datastores, provisioned live --------------- */
-
-  const STATE_LABELS = {
-    planned: "Planned",
-    deploying: "Deploying",
-    active: "Active",
-    flagged: "Not supported yet",
+  const MAU = [500, 2000, 5000, 8000, 15000, 30000, 60000, 90000, 150000];
+  const NEED_LABELS = { soc2: "SOC 2", hipaa: "HIPAA", pci: "PCI", always: "24/7 coverage", regions: "multi-region" };
+  const TIERS = {
+    lightweight: { name: "Lightweight", price: 500 },
+    standard: { name: "Standard", price: 2500 },
+    enterprise: { name: "Enterprise", price: 10000, plus: true },
   };
-  const REPO_LABELS = { planned: "Queued", deploying: "Scanning", active: "Scanned" };
+  const usd = (n) => `$${n.toLocaleString("en-US")}`;
 
-  function setupCanvas() {
-    const canvas = document.querySelector("[data-canvas]");
-    if (!canvas) return;
-    const svg = canvas.querySelector(".canvas-wires");
-    const stage = canvas.querySelector(".canvas-stage");
-    const statusText = canvas.querySelector("[data-status-text]");
-    const replay = canvas.querySelector("[data-replay]");
-    const nodes = {};
-    canvas.querySelectorAll("[data-node]").forEach((el) => (nodes[el.dataset.node] = el));
-    const finalStates = Object.fromEntries(Object.entries(nodes).map(([k, el]) => [k, el.dataset.state]));
-    const finalStatus = statusText ? statusText.textContent : "";
-    const NS = "http://www.w3.org/2000/svg";
-
-    const wires = (canvas.dataset.wires || "").split(/\s+/).filter(Boolean).map((pair) => {
-      const [from, to] = pair.split(">");
-      const gap = finalStates[to] === "flagged";
-      const line = document.createElementNS(NS, "path");
-      line.setAttribute("class", gap ? "wire wire-gap" : "wire");
-      const flow = document.createElementNS(NS, "path");
-      flow.setAttribute("class", "flow");
-      svg.append(line, flow);
-      return { from, to, gap, line, flow, drawn: false };
-    });
-
-    function setState(key, state) {
-      const el = nodes[key];
-      if (!el || el.dataset.state === state) return;
-      el.dataset.state = state;
-      const labels = key === "repo" ? REPO_LABELS : STATE_LABELS;
-      el.querySelector(".node-st em").textContent = labels[state] || STATE_LABELS[state];
-      if (state === "active" || state === "flagged") {
-        el.classList.remove("is-pulse");
-        void el.offsetWidth;
-        el.classList.add("is-pulse");
-      }
-      updateFlows();
-    }
-
-    function updateFlows() {
-      wires.forEach((w) => {
-        const live = !w.gap && w.drawn && nodes[w.from].dataset.state === "active" && nodes[w.to].dataset.state === "active";
-        w.flow.classList.toggle("is-flowing", live);
-      });
-    }
-
-    // Curves go right-to-left between columns, top-to-bottom when stacked.
-    const stacked = window.matchMedia("(max-width: 560px)");
-
-    function layout() {
-      const box = stage.getBoundingClientRect();
-      // On phones the flagged item sits below the datastores; a wire to it would cross them.
-      wires.forEach((w) => w.gap && (w.line.style.display = stacked.matches ? "none" : ""));
-      svg.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
-      wires.forEach((w) => {
-        const a = nodes[w.from].getBoundingClientRect();
-        const b = nodes[w.to].getBoundingClientRect();
-        let d;
-        if (b.left >= a.right - 4) {
-          const x1 = a.right - box.left, y1 = a.top + a.height / 2 - box.top;
-          const x2 = b.left - box.left, y2 = b.top + b.height / 2 - box.top;
-          const dx = (x2 - x1) * 0.5;
-          d = `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`;
-        } else {
-          const x1 = a.left + a.width / 2 - box.left, y1 = a.bottom - box.top;
-          const x2 = b.left + b.width / 2 - box.left, y2 = b.top - box.top;
-          const dy = (y2 - y1) * 0.5;
-          d = `M${x1},${y1} C${x1},${y1 + dy} ${x2},${y2 - dy} ${x2},${y2}`;
-        }
-        w.line.setAttribute("d", d);
-        w.flow.setAttribute("d", d);
-        if (!w.gap && !w.drawn) {
-          const len = w.line.getTotalLength();
-          w.line.style.strokeDasharray = len;
-          w.line.style.strokeDashoffset = len;
-        }
-      });
-    }
-
-    function draw(filter) {
-      layout(); // nodes have finished arriving; measure their resting positions
-      wires.filter(filter).forEach((w) => {
-        if (w.gap) {
-          w.line.classList.add("is-shown");
-          w.drawn = true;
-          return;
-        }
-        w.line.classList.add("is-drawing");
-        w.line.style.strokeDashoffset = "0";
-        w.drawn = true;
-        w.line.addEventListener("transitionend", () => {
-          w.line.classList.remove("is-drawing");
-          w.line.style.strokeDasharray = "";
-          w.line.style.strokeDashoffset = "";
-        }, { once: true });
-      });
-      updateFlows();
-    }
-
-    let timers = [];
-    const at = (ms, fn) => timers.push(window.setTimeout(fn, ms));
-    const say = (text) => statusText && (statusText.textContent = text);
-
-    function reset() {
-      timers.forEach(clearTimeout);
-      timers = [];
-      canvas.classList.remove("is-on", "is-settled");
-      if (replay) replay.hidden = true;
-      Object.keys(nodes).forEach((k) => setState(k, "planned"));
-      wires.forEach((w) => {
-        w.drawn = false;
-        w.line.classList.remove("is-shown", "is-drawing");
-      });
-      say("Reading repository…");
-      layout();
-      updateFlows();
-    }
-
-    function finish() {
-      timers.forEach(clearTimeout);
-      timers = [];
-      canvas.classList.add("is-on", "is-settled");
-      Object.entries(finalStates).forEach(([k, st]) => setState(k, st));
-      wires.forEach((w) => {
-        w.drawn = true;
-        w.line.classList.toggle("is-shown", w.gap);
-        w.line.style.strokeDasharray = "";
-        w.line.style.strokeDashoffset = "";
-      });
-      layout();
-      updateFlows();
-      say(finalStatus);
-    }
-
-    function play() {
-      reset();
-      void canvas.offsetWidth;
-      canvas.classList.add("is-on");
-      at(250, () => setState("repo", "deploying"));
-      at(1000, () => {
-        setState("repo", "active");
-        say("Inferred 4 resources from evidence");
-        draw((w) => w.from === "repo");
-      });
-      at(1500, () => {
-        canvas.classList.add("is-settled");
-        setState("web", "deploying");
-        setState("worker", "deploying");
-        draw((w) => w.from !== "repo");
-      });
-      at(1800, () => {
-        setState("pg", "deploying");
-        setState("redis", "deploying");
-        setState("search", "flagged");
-        say("Provisioning in your Azure account…");
-      });
-      at(2700, () => setState("pg", "active"));
-      at(3000, () => setState("redis", "active"));
-      at(3400, () => setState("worker", "active"));
-      at(3700, () => setState("web", "active"));
-      at(3900, () => {
-        say(finalStatus);
-        if (replay) replay.hidden = false;
-      });
-    }
-
-    if (replay) replay.addEventListener("click", play);
-
-    let resizeFrame = 0;
-    const relayout = () => {
-      cancelAnimationFrame(resizeFrame);
-      resizeFrame = requestAnimationFrame(layout);
-    };
-    if ("ResizeObserver" in window) new ResizeObserver(relayout).observe(stage);
-    else window.addEventListener("resize", relayout);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
-
-    if (reducedMotion || !("IntersectionObserver" in window)) {
-      finish();
-      return;
-    }
-
-    reset();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        observer.disconnect();
-        play();
-      },
-      { threshold: 0.4 }
-    );
-    observer.observe(canvas);
+  function mauLabel(mau) {
+    if (mau < 1000) return "Under 1,000";
+    return mau.toLocaleString("en-US") + (mau === MAU[MAU.length - 1] ? "+" : "");
   }
 
-  /* Header + nav --------------------------------------------------------- */
+  /** Mirrors the published tier table. Change both together. */
+  function recommend(mau, needs) {
+    const has = (n) => needs.includes(n);
+    const regulated = [has("hipaa") && "HIPAA", has("pci") && "PCI"].filter(Boolean).join(" and ");
+    const verb = regulated.includes(" and ") ? "are" : "is";
+
+    if (mau >= 100000 || has("always") || has("regions")) {
+      const why = [];
+      if (has("always") && has("regions")) why.push("24/7 coverage and multiple regions come with Enterprise.");
+      else if (has("always")) why.push("24/7 coverage comes with Enterprise.");
+      else if (has("regions")) why.push("Multiple regions with geo-replicated data come with Enterprise.");
+      else why.push("Past 100,000 users, you’re planning for multiple regions and 99.95% uptime.");
+      if (regulated) why.push(`${regulated} ${verb} included, on dedicated clusters.`);
+      return { tier: "enterprise", why: why.join(" ") };
+    }
+    if (regulated) {
+      return {
+        tier: "standard",
+        why: `${regulated} ${verb} available on Standard, priced after review.${has("hipaa") ? " If you need BAA support, that’s on Enterprise." : ""}`,
+      };
+    }
+    if (mau >= 10000) {
+      return { tier: "standard", why: "At this size you’re running several services. Standard puts them on managed Kubernetes in a private network." };
+    }
+    if (has("soc2")) {
+      return { tier: "standard", why: "SOC 2 questions come down to private networking, enforced controls, and evidence. Those start at Standard." };
+    }
+    if (mau < 1000) {
+      return { tier: null, why: "Under 1,000 users, a simple app host is cheaper and faster. Take the free analysis and come back when you have traffic." };
+    }
+    return { tier: "lightweight", why: "You don’t need Kubernetes yet. A container, managed Postgres, and DNS will carry you." };
+  }
+
+  function setFormContext(params, label) {
+    const box = $("[data-form-context]");
+    const url = new URL(window.location.href);
+    ["tier", "mau", "needs"].forEach((key) => url.searchParams.delete(key));
+    Object.entries(params || {}).forEach(([key, value]) => value && url.searchParams.set(key, value));
+    // The lead payload already carries pageUrl, so the choice travels with it.
+    window.history.replaceState(null, "", url);
+    box.hidden = !label;
+    $("span", box).textContent = label ? `We’ll include your pick: ${label}.` : "";
+  }
+
+  function setupFinder() {
+    const finder = $("[data-finder]");
+    const range = $("#mau");
+    const boxes = $$("input[type='checkbox']", finder);
+    const cta = $("[data-f-cta]", finder);
+    let state;
+
+    function update() {
+      const mau = MAU[Number(range.value)];
+      const needs = boxes.filter((b) => b.checked).map((b) => b.value);
+      const result = recommend(mau, needs);
+      const tier = TIERS[result.tier];
+      state = { mau, needs, tier: result.tier };
+
+      $("[data-mau-out]", finder).textContent = mauLabel(mau);
+      range.setAttribute("aria-valuetext", mauLabel(mau));
+      range.style.setProperty("--fill", `${(Number(range.value) / (MAU.length - 1)) * 100}%`);
+
+      $("[data-f-tier]", finder).textContent = tier ? tier.name : "Too early for us";
+      const price = $("[data-f-price]", finder);
+      price.textContent = tier ? usd(tier.price) + (tier.plus ? "+" : "") : "$0";
+      if (tier) {
+        const per = document.createElement("span");
+        per.textContent = "/mo";
+        price.append(per);
+      }
+      $("[data-f-why]", finder).textContent = result.why;
+      $("[data-f-year]", finder).textContent = !tier ? "" :
+        `${tier.plus ? "From " : ""}${usd(tier.price * 12)} a year, against $150k to $220k+ for the hire.` +
+        (tier.plus ? "" : ` Founding customers pay ${usd(tier.price / 2)}/mo for the first 6 months.`);
+      cta.textContent = tier ? `Book a review for ${tier.name}` : "Get the free analysis";
+      $$(".tier").forEach((el) => el.classList.toggle("is-match", el.dataset.tier === result.tier));
+    }
+
+    const describe = (s) => [
+      TIERS[s.tier].name,
+      s.mau && `${mauLabel(s.mau)} users`,
+      ...(s.needs || []).map((n) => NEED_LABELS[n]),
+    ].filter(Boolean).join(", ");
+
+    range.addEventListener("input", update);
+    boxes.forEach((b) => b.addEventListener("change", update));
+    $("form", finder).addEventListener("submit", (event) => event.preventDefault());
+    cta.addEventListener("click", () => {
+      if (!state.tier) return setFormContext();
+      setFormContext({ tier: state.tier, mau: state.mau, needs: state.needs.join(",") }, describe(state));
+    });
+    $$("[data-pick]").forEach((link) => link.addEventListener("click", () => {
+      setFormContext({ tier: link.dataset.pick }, describe({ tier: link.dataset.pick }));
+    }));
+    $("[data-form-context-clear]").addEventListener("click", () => {
+      setFormContext();
+      $("#repo").focus();
+    });
+
+    // Restore a shared or reloaded choice.
+    const query = new URLSearchParams(window.location.search);
+    const tier = query.get("tier");
+    if (Object.prototype.hasOwnProperty.call(TIERS, tier || "")) {
+      const index = MAU.indexOf(Number(query.get("mau")));
+      const needs = (query.get("needs") || "").split(",").filter((n) => boxes.some((b) => b.value === n));
+      if (index >= 0) range.value = String(index);
+      boxes.forEach((b) => (b.checked = needs.includes(b.value)));
+      const restored = { tier, mau: index >= 0 ? MAU[index] : 0, needs };
+      setFormContext({ tier, mau: restored.mau, needs: needs.join(",") }, describe(restored));
+    }
+
+    finder.hidden = false;
+    update();
+  }
+
+  /* Drift demo ------------------------------------------------------------- */
+
+  function setupDrift() {
+    const root = $("[data-drift]");
+    const buttons = $("[data-drift-buttons]", root);
+    const log = $("[data-drift-log]", root);
+    const desired = $("[data-desired]", root);
+    const actual = $("[data-actual]", root);
+    const proof = $("[data-proof]", root);
+    const pace = () => (reduced.matches ? 500 : 1700);
+    let plan = 3;
+    let changes = 0;
+    let busy = false;
+
+    function setBusy(on) {
+      busy = on;
+      // aria-disabled keeps keyboard focus where it is.
+      $$("button", buttons).forEach((b) => b.setAttribute("aria-disabled", String(on)));
+    }
+    function record(text) {
+      const li = document.createElement("li");
+      li.textContent = text;
+      log.append(li);
+      while (log.children.length > 3) log.firstElementChild.remove();
+    }
+    function settle(text) {
+      changes += 1;
+      actual.textContent = `replicas: ${plan}`;
+      proof.textContent = `${changes} change${changes === 1 ? "" : "s"} since approval`;
+      root.dataset.state = "aligned";
+      record(text);
+      setBusy(false);
+    }
+
+    $("[data-drift-hand]", root).addEventListener("click", () => {
+      if (busy) return;
+      setBusy(true);
+      actual.textContent = "replicas: 1";
+      root.dataset.state = "drifted";
+      record(`Drift: someone set replicas to 1. The plan says ${plan}.`);
+      window.setTimeout(() => settle(`Set back to ${plan}. The plan didn’t change, so nobody had to approve it.`), pace());
+    });
+
+    $("[data-drift-plan]", root).addEventListener("click", () => {
+      if (busy) return;
+      setBusy(true);
+      const from = plan;
+      plan = plan === 3 ? 5 : 3;
+      desired.textContent = `replicas: ${plan}`;
+      root.dataset.state = "pending";
+      record(`You approved a change from ${from} replicas to ${plan}.`);
+      window.setTimeout(() => settle(`Applied. ${plan} replicas are running.`), pace());
+    });
+
+    buttons.hidden = false;
+  }
+
+  /* Cloud trust switch ------------------------------------------------------ */
+
+  function setupTrust() {
+    const root = $("[data-trust]");
+    const clouds = {
+      azure: ["Your Azure account", "Managed identity", "Azure is where we’re furthest along. AWS and GCP are in preview."],
+      aws: ["Your AWS account", "Role assumption", "AWS is in preview."],
+      gcp: ["Your GCP account", "Service account impersonation", "GCP is in preview."],
+    };
+    $$("input[name='trust-cloud']", root).forEach((radio) => radio.addEventListener("change", () => {
+      const [name, how, status] = clouds[radio.value];
+      $("[data-trust-name]", root).textContent = name;
+      $("[data-trust-how]", root).textContent = how;
+      $("[data-trust-status]", root).textContent = status;
+    }));
+    $("[data-trust-switch]", root).hidden = false;
+  }
+
+  /* Header, menu, scroll spy ----------------------------------------------- */
 
   function setupHeader() {
-    const header = document.querySelector(".header");
-    if (!header) return;
+    const header = $(".header");
     const update = () => header.classList.toggle("is-scrolled", window.scrollY > 8);
     update();
     window.addEventListener("scroll", update, { passive: true });
-  }
 
-  function setupMenu() {
-    const burger = document.querySelector(".burger");
-    const nav = document.getElementById("site-nav");
-    if (!burger || !nav) return;
-
-    const setOpen = (open) => {
-      document.body.classList.toggle("menu-open", open);
-      burger.setAttribute("aria-expanded", String(open));
-      burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-    };
-
-    burger.addEventListener("click", () => setOpen(!document.body.classList.contains("menu-open")));
-    nav.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => setOpen(false)));
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") setOpen(false);
-    });
-    document.addEventListener("click", (event) => {
-      if (document.body.classList.contains("menu-open") && !event.target.closest(".header")) setOpen(false);
-    });
-    const desktop = window.matchMedia("(min-width: 861px)");
-    const onChange = (e) => e.matches && setOpen(false);
-    if (desktop.addEventListener) desktop.addEventListener("change", onChange);
-    else desktop.addListener(onChange);
+    const menu = $("#menu");
+    $(".menu-toggle").addEventListener("click", () => menu.showModal());
+    $(".menu-close", menu).addEventListener("click", () => menu.close());
+    $$("a", menu).forEach((link) => link.addEventListener("click", () => menu.close()));
+    window.matchMedia("(min-width: 1021px)").addEventListener("change", (e) => e.matches && menu.open && menu.close());
   }
 
   function setupScrollSpy() {
-    const links = [...document.querySelectorAll(".nav-link")];
-    const targets = links.map((link) => document.querySelector(link.getAttribute("href"))).filter(Boolean);
-    if (!targets.length || !("IntersectionObserver" in window)) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const id = `#${entry.target.id}`;
-          links.forEach((link) => link.classList.toggle("is-active", link.getAttribute("href") === id));
+    if (!("IntersectionObserver" in window)) return;
+    const links = $$(".nav a");
+    const observer = new IntersectionObserver((entries) => {
+      entries.filter((e) => e.isIntersecting).forEach((entry) => {
+        links.forEach((link) => {
+          if (link.hash === `#${entry.target.id}`) link.setAttribute("aria-current", "true");
+          else link.removeAttribute("aria-current");
         });
-      },
-      { rootMargin: "-40% 0px -55% 0px" }
-    );
-    targets.forEach((section) => observer.observe(section));
+      });
+    }, { rootMargin: "-40% 0px -55% 0px" });
+    $$("main > section").forEach((section) => observer.observe(section));
   }
 
-  /* Staggered Menu -------------------------------------------------------- */
-
-  function setupStaggeredMenu() {
-    const toggle = document.querySelector(".menu-toggle");
-    const menu = document.getElementById("staggered-menu");
-    const closeBtn = menu && menu.querySelector(".staggered-menu-close");
-    const items = menu ? [...menu.querySelectorAll(".staggered-menu-item")] : [];
-    if (!toggle || !menu) return;
-
-    const focusableEls = [closeBtn, ...items].filter(Boolean);
-    let isOpen = false;
-
-    const open = () => {
-      if (isOpen) return;
-      isOpen = true;
-      document.body.style.overflow = "hidden";
-      menu.classList.add("is-opening");
-      menu.setAttribute("aria-hidden", "false");
-      toggle.setAttribute("aria-expanded", "true");
-
-      // Stagger items
-      items.forEach((item, i) => {
-        item.style.setProperty("--stagger-delay", `${i * 0.08}s`);
-      });
-
-      requestAnimationFrame(() => {
-        menu.classList.add("is-open");
-        if (closeBtn) closeBtn.focus();
-      });
-    };
-
-    const close = () => {
-      if (!isOpen) return;
-      isOpen = false;
-      document.body.style.overflow = "";
-      menu.classList.remove("is-open");
-      toggle.setAttribute("aria-expanded", "false");
-
-      const onTransitionEnd = () => {
-        menu.classList.remove("is-opening");
-        menu.setAttribute("aria-hidden", "true");
-        menu.removeEventListener("transitionend", onTransitionEnd);
-      };
-
-      menu.addEventListener("transitionend", onTransitionEnd);
-      toggle.focus();
-    };
-
-    toggle.addEventListener("click", () => (isOpen ? close() : open()));
-    if (closeBtn) closeBtn.addEventListener("click", close);
-
-    items.forEach((item) => {
-      item.addEventListener("click", (e) => {
-        const href = item.getAttribute("href");
-        if (href && href.startsWith("#")) {
-          e.preventDefault();
-          close();
-          setTimeout(() => {
-            const target = document.querySelector(href);
-            if (target) {
-              target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
-            }
-          }, reducedMotion ? 0 : 300);
-        } else {
-          close();
-        }
-      });
-    });
-
-    // Keyboard navigation
-    document.addEventListener("keydown", (e) => {
-      if (!isOpen) return;
-
-      if (e.key === "Escape") {
-        close();
-        return;
-      }
-
-      if (e.key === "Tab") {
-        const focused = document.activeElement;
-        const currentIndex = focusableEls.indexOf(focused);
-
-        if (e.shiftKey) {
-          // Shift+Tab
-          if (currentIndex <= 0) {
-            e.preventDefault();
-            focusableEls[focusableEls.length - 1].focus();
-          }
-        } else {
-          // Tab
-          if (currentIndex >= focusableEls.length - 1) {
-            e.preventDefault();
-            focusableEls[0].focus();
-          }
-        }
-      }
-    });
-
-    // Close on outside click
-    menu.addEventListener("click", (e) => {
-      if (e.target === menu) close();
-    });
-  }
-
-  document.addEventListener("DOMContentLoaded", () => {
-    setupAnalyticsClicks();
-    setupRepoForm();
-    setupSignupForm();
-    setupReveal();
-    setupCanvas();
-    setupFlowDiagram();
-    setupHeader();
-    setupMenu();
-    setupScrollSpy();
-    setupStaggeredMenu();
-  });
+  setupAnalyticsClicks();
+  setupRepoForm();
+  setupSignupForm();
+  setupFinder();
+  setupDrift();
+  setupTrust();
+  setupHeader();
+  setupScrollSpy();
 })();

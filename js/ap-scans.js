@@ -1,194 +1,282 @@
-/* Alineplane · #scans slideshow. No globals, no dependencies. */
+/**
+ * Scan explorer. Panels are static HTML (generated from scripts/scans.json);
+ * without JS they simply stack. This adds the repo picker, the approve step,
+ * and an architecture view drawn from the same rows.
+ */
 (function () {
   "use strict";
-  var RM = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
-  var EASE = "cubic-bezier(.22,1,.36,1)";
 
-  function init(root) {
-    if (root.__apScans) return; root.__apScans = true;
-    var vp = root.querySelector(".ap-scans-viewport");
-    var stage = root.querySelector(".ap-scans-stage");
-    var slides = [].slice.call(root.querySelectorAll(".ap-scans-slide"));
-    var dots = [].slice.call(root.querySelectorAll(".ap-scans-dot"));
-    var bar = root.querySelector(".ap-scans-bar i");
-    var count = root.querySelector(".ap-scans-count");
-    var playBtn = root.querySelector(".ap-scans-play");
-    var fsBtn = root.querySelector(".ap-scans-fs");
-    var n = slides.length, cur = 0, busy = false, prog = null;
-    var autoplay = !RM.matches, inView = false, hover = false, started = false, typing = [];
+  const root = document.querySelector("[data-explorer]");
+  if (!root) return;
 
-    function pad(x) { return (x < 10 ? "0" : "") + x; }
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const narrow = window.matchMedia("(max-width: 760px)");
+  const panels = [...root.querySelectorAll(".scan")];
+  const tablist = root.querySelector("[data-scan-tabs]");
+  const diagram = root.querySelector("[data-diagram]");
+  const actions = root.querySelector("[data-actions]");
+  const status = root.querySelector("[data-status]");
+  const approveBtn = root.querySelector("[data-approve]");
+  const viewBtn = root.querySelector("[data-view]");
+  const nextLink = root.querySelector("[data-next]");
+  const stages = [...document.querySelectorAll("[data-stages] [data-stage]")];
+  const LABEL = { planned: "Planned", creating: "Creating", ready: "Ready" };
+  // Data stores first, then migrations, then the thing that needs them.
+  const ORDER = { Database: 0, ObjectStore: 0, Cache: 1, Broker: 1, Job: 2, Workload: 3 };
 
-    function svgs(s) { return [].slice.call(s.querySelectorAll("svg")); }
+  let current = null;
+  let showDiagram = false;
+  let approved = false;
+  let timers = [];
 
-    function typeTerm(s) {
-      typing.forEach(function (a) { a.cancel(); }); typing = [];
-      var lines = [].slice.call(s.querySelectorAll(".ap-scans-tl"));
-      if (!lines.length || RM.matches || !vp.animate) return;
-      var t = 250;
-      lines.forEach(function (el, i) {
-        var len = Math.max(1, el.textContent.length), per = i === 0 ? 18 : 6.5;
-        var dur = len * per;
-        var wrapped = el.getClientRects().length > 1 || el.offsetHeight > parseFloat(getComputedStyle(el).lineHeight) * 1.5;
-        if (wrapped) {
-          dur = 260;
-          typing.push(el.animate([{ opacity: 0, transform: "translateX(-6px)" }, { opacity: 1, transform: "none" }], { duration: dur, delay: t, easing: EASE, fill: "both" }));
-        } else {
-          typing.push(el.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }],
-            { duration: dur, delay: t, easing: "steps(" + len + ", end)", fill: "both" }));
-        }
-        t += dur + (i === 0 ? 300 : 110);
-      });
-      var caret = s.querySelector(".ap-scans-caret");
-      if (caret) typing.push(caret.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1, delay: t, fill: "both" }));
-    }
+  const later = (ms, fn) => timers.push(window.setTimeout(fn, ms));
+  const stopTimers = () => {
+    timers.forEach(clearTimeout);
+    timers = [];
+  };
+  const rowsOf = (panel) => [...panel.querySelectorAll(".trace")];
+  const claimsOf = (panel) => rowsOf(panel).filter((r) => r.dataset.claim);
+  const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-    function play(s) {
-      s.classList.remove("is-play"); void s.offsetWidth; s.classList.add("is-play");
-      typeTerm(s);
-      [].forEach.call(s.querySelectorAll(".ap-scans-pulse animateMotion"), function (m) {
-        var d = parseInt(m.parentNode.style.getPropertyValue("--d"), 10) || 0;
-        try { m.endElement(); } catch (e) {}
-        try { m.beginElementAt(d / 1000); } catch (e) {}
-      });
-      svgs(s).forEach(function (v) { try { v.unpauseAnimations(); } catch (e) {} });
-      [].forEach.call(s.querySelectorAll("[data-count]"), function (b) {
-        if (RM.matches) return;
-        var to = +b.getAttribute("data-count"), t0 = 0, delay = 600;
-        b.textContent = "0";
-        function step(ts) { if (!t0) t0 = ts; var p = Math.min(1, Math.max(0, (ts - t0 - delay) / 900)); b.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); }
-        requestAnimationFrame(step);
-      });
-    }
-
-    function schedule() {
-      if (prog) prog.cancel();
-      var dur = +slides[cur].getAttribute("data-dur") || 8000;
-      if (bar.animate) {
-        prog = bar.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: dur, fill: "both" });
-        prog.onfinish = function () { if (running()) go(cur + 1, false); };
-      }
-      sync();
-    }
-    function running() { return autoplay && inView && !hover && !document.hidden; }
-    function sync() {
-      var r = running();
-      if (prog) { r ? prog.play() : prog.pause(); }
-      root.classList.toggle("is-stopped", !autoplay);
-      root.classList.toggle("is-paused-anim", !inView);
-      vp.classList.toggle("is-on", inView);
-      playBtn.setAttribute("aria-label", autoplay ? "Pause autoplay" : "Start autoplay");
-      slides.forEach(function (s) { svgs(s).forEach(function (v) { try { inView ? v.unpauseAnimations() : v.pauseAnimations(); } catch (e) {} }); });
-    }
-
-    function setActive(i) {
-      slides.forEach(function (s, k) {
-        var on = k === i;
-        s.classList.toggle("is-active", on);
-        s.setAttribute("aria-hidden", on ? "false" : "true");
-        if ("inert" in s) s.inert = !on;
-        if (!on) s.classList.remove("is-play");
-      });
-      dots.forEach(function (d, k) { d.setAttribute("aria-current", k === i ? "true" : "false"); });
-      count.textContent = pad(i + 1) + " / " + pad(n);
-      count.setAttribute("aria-live", autoplay ? "off" : "polite");
-    }
-
-    // FLIP morph fallback for browsers without View Transitions
-    function flipSwap(from, to, swap) {
-      var olds = {}; [].forEach.call(slides[from].querySelectorAll(".ap-scans-vt"), function (e) { olds[e.getAttribute("data-vt")] = e.getBoundingClientRect(); });
-      swap();
-      var a = slides[from], b = slides[to];
-      a.style.visibility = "visible";
-      var dir = (to > from || (from === n - 1 && to === 0)) ? 1 : -1;
-      var out = a.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateX(" + (-2.5 * dir) + "%)" }], { duration: 420, easing: EASE });
-      b.animate([{ opacity: 0, transform: "translateX(" + (2.5 * dir) + "%)" }, { opacity: 1, transform: "none" }], { duration: 650, easing: EASE });
-      [].forEach.call(b.querySelectorAll(".ap-scans-vt"), function (e) {
-        var o = olds[e.getAttribute("data-vt")]; if (!o) return;
-        var r = e.getBoundingClientRect(); if (!r.width || !r.height) return;
-        e.animate([{ transformOrigin: "0 0", transform: "translate(" + (o.left - r.left) + "px," + (o.top - r.top) + "px) scale(" + (o.width / r.width) + "," + (o.height / r.height) + ")", opacity: .6 },
-                   { transformOrigin: "0 0", transform: "none", opacity: 1 }], { duration: 750, easing: EASE });
-      });
-      return out.finished.then(function () { a.style.visibility = ""; });
-    }
-
-    function go(i, user) {
-      i = (i + n) % n;
-      if (i === cur || busy) return;
-      var from = cur; cur = i; busy = true;
-      var swap = function () { setActive(i); play(slides[i]); };
-      var done = function () { if (!busy) return; busy = false; schedule(); };
-      if (RM.matches || !vp.animate) {
-        swap();
-        if (vp.animate) slides[i].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
-        done(); return;
-      }
-      var vt = null;
-      try {
-        if (typeof vp.startViewTransition === "function") vt = vp.startViewTransition(swap);
-        else if (user && typeof document.startViewTransition === "function") vt = document.startViewTransition(swap);
-      } catch (e) { vt = null; }
-      if (vt) { vt.finished.then(done, done); setTimeout(function () { if (busy) done(); }, 1500); }
-      else flipSwap(from, i, swap).then(done, done);
-    }
-
-    // controls
-    root.querySelectorAll(".ap-scans-nav").forEach(function (b) {
-      b.addEventListener("click", function () { go(cur + (+b.getAttribute("data-dir")), true); });
+  function setStage(now, allDone) {
+    const index = stages.findIndex((s) => s.dataset.stage === now);
+    stages.forEach((s, i) => {
+      s.classList.toggle("is-done", i < index || Boolean(allDone));
+      s.classList.toggle("is-now", i === index && !allDone);
+      if (i === index) s.setAttribute("aria-current", "step");
+      else s.removeAttribute("aria-current");
     });
-    dots.forEach(function (d, k) { d.addEventListener("click", function () { go(k, true); }); });
-    playBtn.addEventListener("click", function () { autoplay = !autoplay; if (autoplay && prog && prog.playState === "finished") go(cur + 1, true); sync(); setActive(cur); });
-    function fullscreen() {
-      var d = document;
-      if (d.fullscreenElement) { d.exitFullscreen && d.exitFullscreen(); }
-      else if (stage.requestFullscreen) { stage.requestFullscreen().catch(function () {}); }
-    }
-    if (fsBtn) { if (!stage.requestFullscreen) fsBtn.hidden = true; fsBtn.addEventListener("click", fullscreen); }
-
-    // keyboard: only while focus is inside the stage
-    stage.addEventListener("keydown", function (e) {
-      if (e.altKey || e.ctrlKey || e.metaKey) return;
-      var onButton = e.target.closest && e.target.closest("button,a");
-      var k = e.key;
-      if (k === "ArrowRight" || k === "PageDown") { go(cur + 1, true); e.preventDefault(); }
-      else if (k === "ArrowLeft" || k === "PageUp") { go(cur - 1, true); e.preventDefault(); }
-      else if (k === "Home") { go(0, true); e.preventDefault(); }
-      else if (k === "End") { go(n - 1, true); e.preventDefault(); }
-      else if ((k === " " || k === "Spacebar") && !onButton) { autoplay = !autoplay; if (autoplay && prog && prog.playState === "finished") go(cur + 1, true); sync(); setActive(cur); e.preventDefault(); }
-      else if ((k === "f" || k === "F") && !onButton) { fullscreen(); e.preventDefault(); }
-    });
-
-    // hover pause (mouse only), tap toggles autoplay, swipe navigates
-    vp.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") { hover = true; sync(); } });
-    vp.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") { hover = false; sync(); } });
-    var sx = 0, sy = 0, st = 0, ptype = "";
-    vp.addEventListener("pointerdown", function (e) { sx = e.clientX; sy = e.clientY; st = Date.now(); ptype = e.pointerType; });
-    vp.addEventListener("pointerup", function (e) {
-      var dx = e.clientX - sx, dy = e.clientY - sy;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) { go(cur + (dx < 0 ? 1 : -1), true); return; }
-      if (ptype !== "mouse" && Math.abs(dx) < 10 && Math.abs(dy) < 10 && Date.now() - st < 400 && !(e.target.closest && e.target.closest("a"))) {
-        autoplay = !autoplay; sync(); setActive(cur);
-      }
-    });
-    document.addEventListener("visibilitychange", sync);
-
-    // lazy start when scrolled into view
-    function onView(v) {
-      inView = v;
-      if (v && !started) { started = true; play(slides[cur]); schedule(); }
-      sync();
-    }
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (es) { es.forEach(function (en) { onView(en.isIntersecting && en.intersectionRatio >= 0.35); }); },
-        { threshold: [0, 0.35, 0.6] }).observe(vp);
-    } else onView(true);
-    if (RM.addEventListener) RM.addEventListener("change", function () { if (RM.matches) { autoplay = false; sync(); } });
-
-    setActive(0);
-    root.classList.add("is-ready");
-    sync();
   }
 
-  function boot() { [].forEach.call(document.querySelectorAll("[data-ap-scans]"), init); }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+  function setRow(row, state) {
+    row.dataset.state = state;
+    row.querySelector(".trace-state").textContent = LABEL[state];
+  }
+
+  function setApprove(label, primary) {
+    approveBtn.textContent = label;
+    approveBtn.classList.toggle("btn-primary", primary);
+    approveBtn.classList.toggle("btn-ghost", !primary);
+  }
+
+  /* Plan, approve, build -------------------------------------------------- */
+
+  function resetPlan() {
+    stopTimers();
+    const wasOnNext = document.activeElement === nextLink;
+    const claims = claimsOf(current);
+    const gaps = rowsOf(current).length - claims.length;
+    approved = false;
+    claims.forEach((r) => setRow(r, "planned"));
+    nextLink.hidden = true;
+    viewBtn.hidden = current.hasAttribute("data-thin");
+    approveBtn.hidden = claims.length === 0;
+    setApprove("Approve plan", true);
+    if (wasOnNext) approveBtn.focus();
+
+    if (!claims.length) {
+      status.textContent = "Nothing to approve. We don’t parse .NET yet, so this repo gets a thin plan instead of a guessed one. We pulled these lines by hand.";
+      setStage("plan");
+    } else {
+      status.textContent = `Nothing exists yet. ${plural(claims.length, "resource")} planned${gaps ? `, and ${gaps} we can’t provision yet` : ""}.`;
+      setStage("approve");
+    }
+    drawDiagram();
+  }
+
+  function finishBuild() {
+    const claims = claimsOf(current);
+    claims.forEach((r) => setRow(r, "ready"));
+    status.textContent = `All ${claims.length} ready in the ${current.dataset.cloud} account. From here, we keep them running.`;
+    setApprove("Start over", false);
+    nextLink.hidden = false;
+    setStage("build", true);
+    drawDiagram();
+  }
+
+  function approve() {
+    if (approved) return resetPlan();
+    approved = true;
+    const claims = claimsOf(current).sort((a, b) => ORDER[a.dataset.claim] - ORDER[b.dataset.claim]);
+    setStage("build");
+    if (reduced.matches) return finishBuild();
+    status.textContent = `Approved. Crossplane is creating ${plural(claims.length, "resource")} in the ${current.dataset.cloud} account.`;
+    setApprove("Start over", false);
+    claims.forEach((r, i) => {
+      later(250 + i * 520, () => { setRow(r, "creating"); drawDiagram(); });
+      later(1150 + i * 520, () => { setRow(r, "ready"); drawDiagram(); });
+    });
+    later(1500 + (claims.length - 1) * 520, finishBuild);
+  }
+
+  /* Architecture view ----------------------------------------------------- */
+
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  const CLASS = { creating: "is-creating", ready: "is-ready", gap: "is-off" };
+
+  function node(x, y, w, title, sub, state) {
+    return `<rect class="dg-node ${CLASS[state] || ""}" x="${x}" y="${y}" width="${w}" height="58" rx="8"/>` +
+      `<text class="dg-t" x="${x + 14}" y="${y + 25}">${esc(title)}</text>` +
+      `<text class="dg-s" x="${x + 14}" y="${y + 45}">${esc(sub)}</text>`;
+  }
+
+  function subtitle(row) {
+    return row.dataset.state === "gap" ? "Can’t provision yet" : `${row.dataset.note}${row.dataset.state === "planned" ? "" : `, ${row.dataset.state}`}`;
+  }
+
+  function drawDiagram() {
+    if (!showDiagram) return;
+    const rows = rowsOf(current);
+    const cloud = current.dataset.cloud;
+    const regulated = current.dataset.compliance;
+    const web = rows.find((r) => r.dataset.claim === "Workload");
+    const job = rows.find((r) => r.dataset.claim === "Job");
+    const stores = rows.filter((r) => r !== web && r !== job);
+    if (!web) return;
+
+    const cluster = regulated ? `Dedicated cluster for ${regulated}` : "Shared cluster, your own namespace";
+    const owned = regulated ? "Yours too: KMS keys, IAM roles, monitoring, state bucket" : "";
+    const draw = (r, x, y, w) => node(x, y, w, r.dataset.res, subtitle(r), r.dataset.state);
+    let W, H, body;
+
+    if (narrow.matches) {
+      W = 350;
+      const list = [...(job ? [job] : []), ...stores];
+      const top = 158;
+      const first = top + 156;
+      H = first + list.length * 70 + (owned ? 52 : 10);
+      const spine = 28;
+      const lastY = first + (list.length - 1) * 70 + 29;
+      body =
+        node(0, 1, 349, "Alineplane control plane", cluster) +
+        `<path class="dg-edge is-trust" d="M28 60V${top}"/><text class="dg-s is-trust" x="42" y="${top - 60}">Federated role,</text><text class="dg-s is-trust" x="42" y="${top - 41}">no stored keys</text>` +
+        `<rect class="dg-box is-account" x="1" y="${top}" width="348" height="${H - top - 2}" rx="10"/>` +
+        `<text class="dg-s is-account" x="16" y="${top + 25}">Your ${cloud} account</text>` +
+        `<path class="dg-edge" d="M260 ${top - 24}V${top + 40}"/><text class="dg-t" x="214" y="${top - 38}">Your users</text>` +
+        `<path class="dg-edge" d="M${spine} ${top + 98}V${lastY}"/>` +
+        draw(web, 16, top + 40, 318) +
+        list.map((r, i) => {
+          const y = first + i * 70;
+          return `<path class="dg-edge ${r.dataset.state === "gap" ? "is-off" : ""}" d="M${spine} ${y + 29}H52"/>${draw(r, 52, y, 282)}`;
+        }).join("") +
+        (owned ? `<text class="dg-s" x="16" y="${H - 38}">Yours too: KMS keys, IAM roles,</text><text class="dg-s" x="16" y="${H - 19}">monitoring, state bucket</text>` : "");
+    } else {
+      W = 880;
+      const top = 108;
+      const storesH = stores.length * 58 + (stores.length - 1) * 14;
+      const leftH = job ? 58 * 2 + 32 : 58;
+      const inner = Math.max(storesH, leftH, 130);
+      H = top + 46 + inner + (owned ? 56 : 24);
+      const mid = top + 46 + inner / 2;
+      const webY = job ? mid - leftH / 2 : mid - 29;
+      const y0 = mid - storesH / 2;
+      body =
+        node(1, 1, 300, "Alineplane control plane", cluster) +
+        `<path class="dg-edge is-trust" d="M301 30H720Q732 30 732 42V${top}"/><text class="dg-s is-trust" x="322" y="21">Federated role, no stored keys</text>` +
+        `<rect class="dg-box is-account" x="170" y="${top}" width="709" height="${H - top - 2}" rx="10"/>` +
+        `<text class="dg-s is-account" x="190" y="${top + 27}">Your ${cloud} account</text>` +
+        `<text class="dg-t" x="1" y="${webY + 25}">Your users</text><text class="dg-s" x="1" y="${webY + 45}">HTTPS</text>` +
+        `<path class="dg-edge" d="M92 ${webY + 29}H198"/>` +
+        stores.map((r, i) => {
+          const y = y0 + i * 72 + 29;
+          return `<path class="dg-edge ${r.dataset.state === "gap" ? "is-off" : ""}" d="M440 ${webY + 29}C510 ${webY + 29} 510 ${y} 580 ${y}"/>`;
+        }).join("") +
+        (job ? `<path class="dg-edge" d="M320 ${webY + 58}v32"/>${draw(job, 198, webY + 90, 242)}` : "") +
+        draw(web, 198, webY, 242) +
+        stores.map((r, i) => draw(r, 580, y0 + i * 72, 276)).join("") +
+        (owned ? `<text class="dg-s" x="198" y="${H - 20}">${owned}</text>` : "");
+    }
+
+    const label = `Architecture for this plan: users reach ${web.dataset.res} in your ${cloud} account, which connects to ` +
+      `${stores.map((r) => r.dataset.res + (r.dataset.state === "gap" ? " (not provisionable yet)" : "")).join(", ")}. ` +
+      `The Alineplane control plane, on a ${cluster.toLowerCase()}, reaches the account through a federated role.`;
+    diagram.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${body}</svg>`;
+  }
+
+  function setView(on) {
+    showDiagram = on && !current.hasAttribute("data-thin");
+    root.classList.toggle("is-diagram", showDiagram);
+    diagram.hidden = !showDiagram;
+    viewBtn.setAttribute("aria-pressed", String(showDiagram));
+    drawDiagram();
+  }
+
+  /* Repo picker ----------------------------------------------------------- */
+
+  function read(panel) {
+    panel.classList.remove("is-reading");
+    void panel.offsetWidth;
+    panel.classList.add("is-reading");
+  }
+
+  function select(panel, options) {
+    const { focus, animate } = options || {};
+    const keepDiagram = showDiagram;
+    current = panel;
+    panels.forEach((p, i) => {
+      const on = p === panel;
+      p.hidden = !on;
+      tabs[i].setAttribute("aria-selected", String(on));
+      tabs[i].tabIndex = on ? 0 : -1;
+      if (on && focus) tabs[i].focus();
+    });
+    setView(keepDiagram);
+    resetPlan();
+    if (animate) read(panel);
+  }
+
+  tablist.setAttribute("role", "tablist");
+  const tabs = panels.map((panel) => {
+    const name = panel.querySelector("h3").textContent.split("/")[1];
+    const tab = document.createElement("button");
+    tab.type = "button";
+    tab.className = "scan-tab";
+    tab.id = `tab-${panel.id}`;
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-controls", panel.id);
+    const title = document.createElement("strong");
+    title.textContent = name;
+    const meta = document.createElement("span");
+    meta.textContent = [panel.dataset.cloud, panel.dataset.compliance || (panel.hasAttribute("data-thin") ? "Thin plan" : "")].filter(Boolean).join(", ");
+    tab.append(title, meta);
+    tab.addEventListener("click", () => select(panel, { animate: true }));
+    panel.setAttribute("role", "tabpanel");
+    panel.setAttribute("aria-labelledby", tab.id);
+    rowsOf(panel).forEach((r, i) => r.style.setProperty("--i", i));
+    tablist.append(tab);
+    return tab;
+  });
+
+  tablist.addEventListener("keydown", (event) => {
+    const i = panels.indexOf(current);
+    const last = panels.length - 1;
+    const to = {
+      ArrowRight: i === last ? 0 : i + 1,
+      ArrowDown: i === last ? 0 : i + 1,
+      ArrowLeft: i === 0 ? last : i - 1,
+      ArrowUp: i === 0 ? last : i - 1,
+      Home: 0,
+      End: last,
+    }[event.key];
+    if (to === undefined) return;
+    event.preventDefault();
+    select(panels[to], { focus: true, animate: true });
+  });
+
+  approveBtn.addEventListener("click", approve);
+  viewBtn.addEventListener("click", () => setView(!showDiagram));
+  narrow.addEventListener("change", drawDiagram);
+
+  root.classList.add("is-ready");
+  actions.hidden = false;
+  select(panels[0]);
+
+  if (!reduced.matches && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      observer.disconnect();
+      read(current);
+    }, { threshold: 0.25 });
+    observer.observe(root);
+  }
 })();
