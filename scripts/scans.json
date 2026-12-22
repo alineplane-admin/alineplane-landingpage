@@ -1,0 +1,109 @@
+[
+  {
+    "id": "retail",
+    "industry": "Retail",
+    "repo": "aws-containers/retail-store-sample-app",
+    "sha": "d7a380b843e0759e58754f74188ea18252a51415",
+    "cloud": "aws",
+    "facts": "716 files, JavaScript/TypeScript, 5 processes",
+    "rows": [
+      { "claim": "Workload", "res": "Web service", "note": "3 replicas", "path": "src/ui/Dockerfile", "line": 73, "code": "EXPOSE 8080", "more": "1 of 3 matches" },
+      { "claim": "Database", "res": "PostgreSQL 16", "note": "Managed", "path": "src/orders/docker-compose.yml", "line": 31, "code": "orders-db:" },
+      { "claim": "Cache", "res": "Redis", "note": "Managed", "path": "src/checkout/package.json", "line": 39, "code": "\"ioredis\": \"^5.9.2\"," },
+      { "claim": "Broker", "res": "RabbitMQ 3.13", "note": "Message broker", "path": "src/orders/docker-compose.yml", "line": 69, "code": "rabbitmq:" },
+      { "gap": true, "res": "MySQL", "path": "src/catalog/docker-compose.yml", "line": 42, "code": "image: mariadb:10.9" },
+      { "gap": true, "res": "Elasticsearch", "path": "src/catalog/docker-compose.yml", "line": 73, "code": "image: opensearchproject/opensearch:3.5.0" }
+    ],
+    "warnings": [
+      { "text": "is committed to git. Rotate every value in it.", "path": "src/checkout/.env" }
+    ]
+  },
+  {
+    "id": "health",
+    "industry": "Healthcare",
+    "repo": "medplum/medplum",
+    "sha": "0dde0a173577eab4a98f2f31d32f34ce281e6e2c",
+    "cloud": "aws",
+    "compliance": "HIPAA",
+    "facts": "4,000 files (scan cap), JavaScript/TypeScript and Python",
+    "rows": [
+      { "claim": "Workload", "res": "Web service", "note": "3 replicas, TLS", "path": "Dockerfile", "line": 38, "code": "EXPOSE 5000 8103", "more": "1 of 2 matches" },
+      { "claim": "Database", "res": "PostgreSQL", "note": "Your encryption key", "path": "docker-compose.yml", "line": 7, "code": "postgres:" },
+      { "claim": "ObjectStore", "res": "File bucket", "note": "Private", "path": "packages/cli/package.json", "line": 67, "code": "\"@aws-sdk/client-s3\": \"3.1168.0\"," }
+    ],
+    "controls": [
+      { "ref": "§164.312(a)(2)(iv)", "text": "ePHI encrypted with customer-managed keys" },
+      { "ref": "§164.312(e)(1)", "text": "TLS 1.2+ in transit" },
+      { "ref": "Retention", "text": "Audit logs kept 7 years" },
+      { "ref": "Network", "text": "Private only, US regions, geo backups" }
+    ]
+  },
+  {
+    "id": "banking",
+    "industry": "Banking",
+    "repo": "OpenBankProject/OBP-API",
+    "sha": "d7c9fd936eb2bbc43dfdbb326eab8e32fe79ef1c",
+    "cloud": "azure",
+    "compliance": "PCI DSS",
+    "facts": "1,976 files, mostly Scala, 15 SQL migrations",
+    "rows": [
+      { "claim": "Workload", "res": "obp-api", "note": "3 replicas", "path": "development/docker/Dockerfile.dev", "line": 14, "code": "EXPOSE 8080" },
+      { "claim": "Job", "res": "SQL migration", "note": "Runs before rollout", "path": "obp-api/src/main/scripts/sql", "code": "15 .sql files" },
+      { "claim": "Database", "res": "PostgreSQL", "note": "Managed, segmented", "path": "development/docker/docker-compose.yml", "line": 33, "code": "- OBP_DB_URL=${OBP_DB_URL:-jdbc:postgresql://…" },
+      { "claim": "Cache", "res": "Redis", "note": "TLS, segmented", "path": "development/docker/docker-compose.yml", "line": 4, "code": "image: redis:7-alpine" }
+    ],
+    "controls": [
+      { "ref": "PCI 1.3", "text": "Cardholder data environment segmented" },
+      { "ref": "PCI 4.1", "text": "TLS 1.2+, strong ciphers only" },
+      { "ref": "PCI 10", "text": "Tamper-evident audit logging" }
+    ],
+    "warnings": [
+      { "text": "is committed to git. Rotate every value in it.", "path": "development/docker/.env" }
+    ]
+  },
+  {
+    "id": "ecommerce",
+    "industry": "E-commerce",
+    "repo": "GoogleCloudPlatform/microservices-demo",
+    "sha": "c7cb6d5bfd6ea3aed768634ebbcb98cb7a523712",
+    "cloud": "gcp",
+    "facts": "364 files, JavaScript/TypeScript and Python",
+    "rows": [
+      { "claim": "Workload", "res": "Web service", "note": "3 replicas, sticky sessions", "path": "src/frontend/Dockerfile", "line": 43, "code": "EXPOSE 8080", "more": "1 of 11 matches" },
+      { "claim": "Database", "res": "PostgreSQL 16", "note": "Managed", "path": "src/shoppingassistantservice/requirements.txt", "line": 11, "code": "asyncpg==0.30.0" }
+    ],
+    "warnings": [
+      { "text": "has no HEALTHCHECK, so someone has to choose the probe.", "path": "src/adservice/Dockerfile" }
+    ]
+  },
+  {
+    "id": "observability",
+    "industry": "Observability",
+    "repo": "open-telemetry/opentelemetry-demo",
+    "sha": "b825c7c257268081dcfeff52d0f053fce1ef2561",
+    "cloud": "gcp",
+    "facts": "614 files, JavaScript/TypeScript and Python",
+    "rows": [
+      { "claim": "Workload", "res": "Web service", "note": "3 replicas", "path": "src/frontend/package.json", "line": 45, "code": "\"next\": \"16.4.6\",", "more": "1 of 10 matches" },
+      { "claim": "Database", "res": "PostgreSQL 16", "note": "Medium confidence", "path": "compose.yaml", "line": 548, "code": "- DB_CONNECTION_STRING=postgres://…" }
+    ],
+    "warnings": [
+      { "text": "has no HEALTHCHECK, so someone has to choose the probe.", "path": "src/accounting/Dockerfile" },
+      { "text": "is committed to git. Rotate every value in it.", "path": ".env" }
+    ]
+  },
+  {
+    "id": "commerce",
+    "industry": "Commerce (.NET)",
+    "repo": "dotnet/eShop",
+    "sha": "5e526931f74a61243c314ceb9978bdacb80cb92a",
+    "cloud": "azure",
+    "thin": true,
+    "facts": "1,141 files, 546 of them C#",
+    "rows": [
+      { "unread": true, "res": "PostgreSQL", "path": "src/eShop.AppHost/AppHost.cs", "line": 12, "code": "var postgres = builder.AddPostgres(\"postgres\")" },
+      { "unread": true, "res": "Redis", "path": "src/eShop.AppHost/AppHost.cs", "line": 9, "code": "var redis = builder.AddRedis(\"redis\");" },
+      { "unread": true, "res": "RabbitMQ", "path": "src/eShop.AppHost/AppHost.cs", "line": 10, "code": "var rabbitMq = builder.AddRabbitMQ(\"eventbus\")" }
+    ]
+  }
+]

@@ -6,50 +6,80 @@ provision with guardrails, and keep desired / actual / proof in sync.
 
 ## What it covers
 
-- **Problem:** managed-platform trap vs DIY / hire trap for post-traction teams.
-- **How it works:** paste repo → review plan → approve → dashboard.
-- **Tiers:** Lightweight $500 / Standard $2,500 / Enterprise $10K+.
-- **Review form:** name, work email, company, optional repo, cloud provider.
+- **Hero:** the promise, the repo form, and three real lines of code turning
+  into three planned resources.
+- **How it works:** scan, plan, approve, build and run. The explorer shows real
+  scans of six public repos, each line linked to GitHub at a pinned commit.
+  Approving a plan on the page only simulates the build.
+- **Drift:** desired, actual and proof, as an interactive illustration.
+- **Your account:** scoped role and federated identity per cloud.
+- **Compliance:** which controls a plan sets. Alineplane produces evidence;
+  it never claims or promises a certification.
+- **Pricing:** tier finder plus Lightweight $500, Standard $2,500,
+  Enterprise $10K+.
+- **Review form:** repo (optional), name, work email, company, cloud provider.
 
 ## Design
 
-Forest / cream / copper, typography-led: Inter Tight for UI, a Fraunces italic
-accent word, JetBrains Mono only inside product snippets. Hairline borders, no
-shadows-as-decoration, one quiet hero light source, fade-up reveals that respect
-`prefers-reduced-motion`. Colour tokens live on `:root`; `.paper` sections
-re-declare them, so text colour always follows its surface.
+The page is built from the logo: tapered bars whose tips line up. That shape
+carries code into the account in the hero, and recurs in the explorer, drift
+and account diagrams. Copper means "needs you", sage means "running".
+
+Inter Tight for text and JetBrains Mono for code, both self-hosted from
+`assets/fonts/` with their OFL licences. Colour tokens live on `:root` in
+`css/styles.css`. Motion respects `prefers-reduced-motion`.
 
 ## Stack
 
-Plain HTML/CSS/JS. No build step, no dependencies.
+Static HTML, CSS and JS with no runtime dependencies and no deploy build.
 
 ```
 index.html
-css/styles.css
-js/main.js
+css/styles.css         page styles and tokens
+css/ap-scans.css       scan explorer
+js/main.js             forms, analytics, tier finder, drift demo, menu
+js/ap-scans.js         scan explorer
+scripts/scans.json     explorer content: repos, pinned commits, cited lines
+scripts/scans.mjs      writes the explorer panels into index.html, checks citations
+scripts/check-site.mjs browser checks
 ```
 
 ## Running locally
-
-Open the file directly:
-
-```bash
-open index.html
-```
-
-Or serve it (useful for testing on other devices on the same network):
 
 ```bash
 python3 -m http.server 8000
 # then visit http://localhost:8000
 ```
 
+## Changing the scans
+
+The panels between the `scans:start` and `scans:end` comments in `index.html`
+are generated. Edit `scripts/scans.json`, then:
+
+```bash
+node scripts/scans.mjs build
+node scripts/scans.mjs verify   # compares every cited line with GitHub
+```
+
+## Checking the page
+
+With the local server running:
+
+```bash
+npm install && npx playwright install chromium
+node scripts/check-site.mjs     # BROWSER=firefox or webkit to switch
+```
+
+It uses every control at desktop and mobile sizes and fails on any console,
+page or network error. The lead endpoint is mocked, so it never sends a lead.
+
 ## Notes
 
 - The hero "Get my plan" field validates a GitHub URL. With a portal origin set
   (`PORTAL_ORIGIN` in `js/main.js` or `<meta name="alineplane-portal">`) it opens
   `<portal>/analyze?repo=…`; until then it carries the repo into the review form.
-- Sign-up forms POST `{ name, email, company, cloud, source, pageUrl }` to
-  `SIGNUP_ENDPOINT` in `js/main.js`. Set that to the Apps Script web-app URL
-  (see the `_IDP` repo `docs/LEADS.md`). Until it is set, submit shows an error.
+- The review form POSTs `{ name, email, company, cloud, repo, source, pageUrl }`
+  to `SIGNUP_ENDPOINT` in `js/main.js`, the Apps Script web-app URL (see the
+  `_IDP` repo `docs/LEADS.md`). A tier picked on the page travels in `pageUrl`
+  as `?tier=`. If sending fails, the form offers a pre-filled email instead.
 - Product name ("Alineplane") was formerly a placeholder.
