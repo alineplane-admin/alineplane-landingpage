@@ -42,7 +42,7 @@
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
 
   --header-h: 68px;
-  --gutter: clamp(20px, 4vw, 48px);
+  --gutter: max(clamp(20px, 4vw, 48px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* The tapered tip from assets/logo/mark.svg, stretched to any bar. */
@@ -145,7 +145,7 @@ p { text-wrap: pretty; }
 /* Header ----------------------------------------------------------------- */
 
 .header {
-  position: sticky; top: 0; z-index: 20;
+  position: sticky; top: 0; z-index: 20; padding-top: env(safe-area-inset-top, 0px);
   background: var(--ink); color: var(--cream);
   border-bottom: 1px solid transparent; transition: border-color 0.2s;
 }
@@ -166,7 +166,7 @@ p { text-wrap: pretty; }
 
 .menu {
   width: 100%; max-width: none; height: 100dvh; max-height: none;
-  border: 0; padding: 0 var(--gutter) 32px; overflow-y: auto;
+  border: 0; padding: env(safe-area-inset-top, 0px) var(--gutter) calc(32px + env(safe-area-inset-bottom, 0px)); overflow-y: auto;
   background: var(--ink); color: var(--cream);
 }
 .menu-bar { display: flex; align-items: center; justify-content: space-between; height: var(--header-h); }
