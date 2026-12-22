@@ -28,17 +28,23 @@ const reportPath = join(
 const INTENSITIES = new Set(["stealth", "balanced", "maximum", "bankrupt"]);
 
 const COPY_DIRS = ["css", "js", "assets"];
-const COPY_FILES = [
-  "index.html",
-  "og.png",
-  "CNAME",
-  ".nojekyll",
+/** Files the previous Pages copy step treated as required (cp without || true). */
+const REQUIRED_FILES = ["index.html", "og.png", "CNAME", ".nojekyll"];
+/** Files the previous Pages copy step skipped when absent (`|| true`). */
+const OPTIONAL_FILES = [
   "robots.txt",
   "sitemap.xml",
   "favicon.ico",
   "favicon.svg",
   "apple-touch-icon.png",
   "icon-512.png",
+];
+const REQUIRED_DIST_FILES = [
+  ...REQUIRED_FILES,
+  "css/styles.css",
+  "css/ap-scans.css",
+  "js/main.js",
+  "js/ap-scans.js",
 ];
 
 function loadConfigIntensity() {
@@ -70,6 +76,25 @@ function measureProtectable() {
   }));
 }
 
+function copyRequiredFile(file) {
+  const src = join(root, file);
+  if (!existsSync(src)) {
+    throw new Error(`Missing required publish file: ${file}`);
+  }
+  cpSync(src, join(dist, file));
+}
+
+function assertRequiredDistFiles() {
+  const missing = REQUIRED_DIST_FILES.filter(
+    (rel) => !existsSync(join(dist, rel)),
+  );
+  if (missing.length > 0) {
+    throw new Error(
+      `Incomplete dist/ after staging; missing required file(s): ${missing.join(", ")}`,
+    );
+  }
+}
+
 function stageSite() {
   rmSync(dist, { recursive: true, force: true });
   mkdirSync(dist, { recursive: true });
@@ -82,11 +107,17 @@ function stageSite() {
     cpSync(src, join(dist, dir), { recursive: true });
   }
 
-  for (const file of COPY_FILES) {
+  for (const file of REQUIRED_FILES) {
+    copyRequiredFile(file);
+  }
+
+  for (const file of OPTIONAL_FILES) {
     const src = join(root, file);
     if (!existsSync(src)) continue;
     cpSync(src, join(dist, file));
   }
+
+  assertRequiredDistFiles();
 }
 
 function harden(intensity) {
