@@ -174,6 +174,12 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     await submit.click();
     await page.locator("[data-signup-error]").waitFor();
     assert.match(await text("[data-signup-error]"), /didn’t send/);
+    const mail = new URL(await page.locator("[data-signup-error] a").getAttribute("href"));
+    assert.equal(mail.pathname, "hello@alineplane.com");
+    assert.deepEqual(mail.searchParams.get("body").split("\r\n"), [
+      "Name: Test Person", "Work email: test@example.com", "Company: Acme", "Cloud: Azure",
+      "Repo: https://github.com/acme/app", "Plan: Standard, 30,000 users, HIPAA",
+    ]);
     reply = good;
     await submit.click();
     await page.locator("#signup-success").waitFor();

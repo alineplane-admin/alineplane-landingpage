@@ -122,21 +122,33 @@ const PORTAL_ORIGIN = "";
   }
 
   async function submitLead(form, source) {
-    const failed = "That didn’t send. Try again, or email hello@alineplane.com.";
-    let response;
-    try {
-      response = await fetch(SIGNUP_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payloadFromForm(form, source)),
-      });
-    } catch (err) {
-      throw new Error(failed);
-    }
-    if (!response.ok && response.type !== "opaque") throw new Error(failed);
+    const response = await fetch(SIGNUP_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payloadFromForm(form, source)),
+    });
+    if (!response.ok && response.type !== "opaque") throw new Error(`Lead endpoint answered ${response.status}`);
     // Apps Script answers 200 even when its own handler reports a failure.
     const result = await response.json().catch(() => null);
-    if (result && result.ok === false) throw new Error(failed);
+    if (result && result.ok === false) throw new Error("Lead endpoint reported a failure");
+  }
+
+  function showSendFailure(el, form) {
+    const lead = payloadFromForm(form);
+    const pick = $("[data-form-context]");
+    const body = [
+      `Name: ${lead.name}`,
+      `Work email: ${lead.email}`,
+      `Company: ${lead.company}`,
+      `Cloud: ${$("#cloud").selectedOptions[0].textContent.trim()}`,
+      lead.repo && `Repo: ${lead.repo}`,
+      !pick.hidden && `Plan: ${pick.dataset.label}`,
+    ].filter(Boolean).join("\r\n");
+    const link = document.createElement("a");
+    link.href = `mailto:hello@alineplane.com?subject=${encodeURIComponent(`Infrastructure review for ${lead.company}`)}&body=${encodeURIComponent(body)}`;
+    link.textContent = "email hello@alineplane.com";
+    el.replaceChildren("That didn’t send. Try again, or ", link, " with your details already filled in.");
+    el.hidden = false;
   }
 
   function fieldProblem(input) {
@@ -181,8 +193,7 @@ const PORTAL_ORIGIN = "";
         await submitLead(form, "book_review");
         done();
       } catch (err) {
-        formError.textContent = err.message;
-        formError.hidden = false;
+        showSendFailure(formError, form);
         button.disabled = false;
         button.textContent = "Book the review";
       }
@@ -246,6 +257,7 @@ const PORTAL_ORIGIN = "";
     // The lead payload already carries pageUrl, so the choice travels with it.
     window.history.replaceState(null, "", url);
     box.hidden = !label;
+    box.dataset.label = label || "";
     $("span", box).textContent = label ? `We’ll include your pick: ${label}.` : "";
   }
 
