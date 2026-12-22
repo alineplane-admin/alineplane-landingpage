@@ -1,5 +1,19 @@
 {
+  "name": "alineplane-landingpage",
+  "private": true,
+  "engines": {
+    "node": "^22.23.4 || >=24.0.0"
+  },
+  "scripts": {
+    "prepare-site": "node scripts/prepare-site.mjs",
+    "build": "node scripts/prepare-site.mjs",
+    "harden": "bla-agents harden dist --intensity stealth --apply",
+    "verify:harden": "bla-agents verify dist/index.html && bla-agents verify dist/js/main.js && bla-agents verify dist/js/ap-scans.js"
+  },
   "dependencies": {
     "playwright": "^1.64.1"
+  },
+  "devDependencies": {
+    "bla-agents": "^3.10.19"
   }
 }

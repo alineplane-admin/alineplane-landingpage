@@ -31,7 +31,10 @@ Inter Tight for text and JetBrains Mono for code, both self-hosted from
 
 ## Stack
 
-Static HTML, CSS and JS with no runtime dependencies and no deploy build.
+Static HTML, CSS and JS sources in git with no runtime dependencies. GitHub
+Pages deploys a staged `dist/` copy hardened with
+[BLA (`bla-agents`)](https://bla.tools/) so AI reverse-engineering agents pay
+more to reconstruct the shipped assets. Authored source stays readable.
 
 ```
 index.html
@@ -39,12 +42,15 @@ css/styles.css         page styles and tokens
 css/ap-scans.css       scan explorer
 js/main.js             forms, analytics, tier finder, drift demo, menu
 js/ap-scans.js         scan explorer
+assets/fonts/          self-hosted Inter Tight + JetBrains Mono (OFL)
 scripts/scans.json     explorer content: repos, pinned commits, cited lines
 scripts/scans.mjs      writes the explorer panels into index.html, checks citations
 scripts/check-site.mjs browser checks
+scripts/prepare-site.mjs  stage → bla harden (stealth) → verify
+bla.config.json           intensity=stealth, deterministic seed
 ```
 
-## Running locally
+## Running locally (source)
 
 ```bash
 python3 -m http.server 8000
@@ -61,13 +67,28 @@ node scripts/scans.mjs build
 node scripts/scans.mjs verify   # compares every cited line with GitHub
 ```
 
+## Build & harden (deploy artifact)
+
+Requires Node.js `^22.23.4 || >=24`.
+
+```bash
+npm ci
+npm run build          # copies into dist/, runs bla-agents harden --apply (stealth), verifies
+python3 -m http.server 8000 --directory dist
+```
+
+Intensity defaults to `stealth` in `bla.config.json` (smallest BLA profile that
+still passes Counter-REA gates). Override with `BLA_INTENSITY=balanced` if needed.
+Set `BLA_SKIP_VERIFY=1` to skip the post-harden verify step.
+
 ## Checking the page
 
-With the local server running:
+With a local server running (source or `dist/`):
 
 ```bash
 npm install && npx playwright install chromium
-node scripts/check-site.mjs     # BROWSER=firefox or webkit to switch
+node scripts/check-site.mjs http://localhost:8000/
+# BROWSER=firefox or webkit to switch
 ```
 
 It uses every control at desktop and mobile sizes and fails on any console,
@@ -83,3 +104,5 @@ page or network error. The lead endpoint is mocked, so it never sends a lead.
   `_IDP` repo `docs/LEADS.md`). A tier picked on the page travels in `pageUrl`
   as `?tier=`. If sending fails, the form offers a pre-filled email instead.
 - Product name ("Alineplane") was formerly a placeholder.
+- GitHub Pages uploads only `dist/` (see `.github/workflows/pages.yml`). Source
+  files are never overwritten by BLA `--apply`.
