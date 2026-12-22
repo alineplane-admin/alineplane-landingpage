@@ -31,8 +31,10 @@ Inter Tight for text and JetBrains Mono for code, both self-hosted from
 
 ## Stack
 
-<<<<<<< HEAD
-Static HTML, CSS and JS with no runtime dependencies and no deploy build.
+Static HTML, CSS and JS sources in git with no runtime dependencies. GitHub
+Pages deploys a staged `dist/` copy hardened with
+[BLA (`bla-agents`)](https://bla.tools/) so AI reverse-engineering agents pay
+more to reconstruct the shipped assets. Authored source stays readable.
 
 ```
 index.html
@@ -40,21 +42,12 @@ css/styles.css         page styles and tokens
 css/ap-scans.css       scan explorer
 js/main.js             forms, analytics, tier finder, drift demo, menu
 js/ap-scans.js         scan explorer
+assets/fonts/          self-hosted Inter Tight + JetBrains Mono (OFL)
 scripts/scans.json     explorer content: repos, pinned commits, cited lines
 scripts/scans.mjs      writes the explorer panels into index.html, checks citations
 scripts/check-site.mjs browser checks
-=======
-Plain HTML/CSS/JS sources in git. GitHub Pages deploys a staged `dist/` copy that
-is hardened with [BLA (`bla-agents`)](https://bla.tools/) so AI reverse-engineering
-agents pay more to reconstruct the shipped assets. Authored source stays readable.
-
-```
-index.html
-css/styles.css
-js/main.js
-scripts/prepare-site.mjs   # stage → bla harden (stealth) → verify
-bla.config.json            # intensity=stealth, deterministic seed
->>>>>>> 93b597b (Add BLA stealth hardening to the GitHub Pages publish pipeline.)
+scripts/prepare-site.mjs  stage → bla harden (stealth) → verify
+bla.config.json           intensity=stealth, deterministic seed
 ```
 
 ## Running locally (source)
@@ -64,7 +57,6 @@ python3 -m http.server 8000
 # then visit http://localhost:8000
 ```
 
-<<<<<<< HEAD
 ## Changing the scans
 
 The panels between the `scans:start` and `scans:end` comments in `index.html`
@@ -75,18 +67,6 @@ node scripts/scans.mjs build
 node scripts/scans.mjs verify   # compares every cited line with GitHub
 ```
 
-## Checking the page
-
-With the local server running:
-
-```bash
-npm install && npx playwright install chromium
-node scripts/check-site.mjs     # BROWSER=firefox or webkit to switch
-```
-
-It uses every control at desktop and mobile sizes and fails on any console,
-page or network error. The lead endpoint is mocked, so it never sends a lead.
-=======
 ## Build & harden (deploy artifact)
 
 Requires Node.js `^22.23.4 || >=24`.
@@ -100,7 +80,19 @@ python3 -m http.server 8000 --directory dist
 Intensity defaults to `stealth` in `bla.config.json` (smallest BLA profile that
 still passes Counter-REA gates). Override with `BLA_INTENSITY=balanced` if needed.
 Set `BLA_SKIP_VERIFY=1` to skip the post-harden verify step.
->>>>>>> 93b597b (Add BLA stealth hardening to the GitHub Pages publish pipeline.)
+
+## Checking the page
+
+With a local server running (source or `dist/`):
+
+```bash
+npm install && npx playwright install chromium
+node scripts/check-site.mjs http://localhost:8000/
+# BROWSER=firefox or webkit to switch
+```
+
+It uses every control at desktop and mobile sizes and fails on any console,
+page or network error. The lead endpoint is mocked, so it never sends a lead.
 
 ## Notes
 

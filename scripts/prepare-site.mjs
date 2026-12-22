@@ -45,7 +45,12 @@ const REQUIRED_DIST_FILES = [
   "css/ap-scans.css",
   "js/main.js",
   "js/ap-scans.js",
+  // Self-hosted fonts preloaded by index.html (must ship with Pages).
+  "assets/fonts/inter-tight-latin.woff2",
+  "assets/fonts/jetbrains-mono-latin.woff2",
 ];
+/** HTML/JS artifacts BLA hardens and verifies before publish. */
+const HARDEN_TARGETS = ["index.html", "js/main.js", "js/ap-scans.js"];
 
 function loadConfigIntensity() {
   const configPath = join(root, "bla.config.json");
@@ -64,16 +69,14 @@ function byteSize(path) {
 }
 
 function measureProtectable() {
-  const paths = [
-    "index.html",
-    "js/main.js",
-    "js/ap-scans.js",
-  ].map((rel) => join(dist, rel));
-  return paths.map((path) => ({
-    path,
-    relativePath: path.slice(dist.length + 1),
-    bytes: byteSize(path),
-  }));
+  return HARDEN_TARGETS.map((rel) => {
+    const path = join(dist, rel);
+    return {
+      path,
+      relativePath: rel,
+      bytes: byteSize(path),
+    };
+  });
 }
 
 function copyRequiredFile(file) {
@@ -188,11 +191,10 @@ function harden(intensity) {
 }
 
 function verifyArtifacts() {
-  const targets = ["index.html", "js/main.js", "js/ap-scans.js"];
   const blaBin = join(root, "node_modules", ".bin", "bla-agents");
   const command = existsSync(blaBin) ? blaBin : "npx";
 
-  for (const rel of targets) {
+  for (const rel of HARDEN_TARGETS) {
     const target = join("dist", rel);
     const args = existsSync(blaBin)
       ? ["verify", target, "--json"]
