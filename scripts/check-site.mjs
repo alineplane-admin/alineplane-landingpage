@@ -193,6 +193,27 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
   await context.close();
 }
 
+await check("small phones: hero code stays inside its bar, no sideways scroll", async () => {
+  for (const width of [320, 340, 360, 375, 390, 430]) {
+    const page = await browser.newPage({ viewport: { width, height: 800 } });
+    await page.goto(url);
+    await page.evaluate(() => document.fonts.ready);
+    const { scroll, past } = await page.evaluate(() => {
+      const bar = document.querySelector(".mark-bar");
+      const code = bar.querySelector("code").getBoundingClientRect();
+      const tip = parseFloat(getComputedStyle(bar, "::after").width);
+      // Past about 60% of the tip, the bar is thinner than the text.
+      return {
+        scroll: document.documentElement.scrollWidth - window.innerWidth,
+        past: code.right - (bar.getBoundingClientRect().right + tip * 0.6),
+      };
+    });
+    assert.equal(scroll, 0, `${width}px scrolls sideways`);
+    assert.ok(past <= 0, `${width}px: hero code runs ${past}px past its bar`);
+    await page.close();
+  }
+});
+
 await check("reduced motion: approval resolves at once", async () => {
   const page = await browser.newPage({ reducedMotion: "reduce" });
   await page.goto(url);

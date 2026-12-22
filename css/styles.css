@@ -494,9 +494,15 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius
   .footer nav { justify-content: flex-start; }
 }
 
-@media (max-width: 359px) {
+@media (max-width: 389px) {
+  .mark-row:nth-child(1) .mark-src { margin-left: 6%; }
+  .mark-row:nth-child(2) .mark-src { margin-left: 3%; }
   .mark-bar { padding-left: 13px; }
   .mark-bar code { font-size: 0.6875rem; }
+}
+
+@media (max-width: 359px) {
+  .mark-bar code { font-size: 0.65625rem; }
   .drift-bar { padding-left: 14px; }
   .drift-bar code { font-size: 0.8125rem; }
   .trust-you { padding-inline: 16px; }
