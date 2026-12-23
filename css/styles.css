@@ -42,7 +42,7 @@
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
 
   --header-h: 68px;
-  --gutter: clamp(20px, 4vw, 48px);
+  --gutter: max(clamp(20px, 4vw, 48px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* The tapered tip from assets/logo/mark.svg, stretched to any bar. */
@@ -69,7 +69,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--header-h) + 16px);
+  scroll-padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 16px);
   -webkit-text-size-adjust: 100%;
   background: var(--ink);
 }
@@ -145,7 +145,7 @@ p { text-wrap: pretty; }
 /* Header ----------------------------------------------------------------- */
 
 .header {
-  position: sticky; top: 0; z-index: 20;
+  position: sticky; top: 0; z-index: 20; padding-top: env(safe-area-inset-top, 0px);
   background: var(--ink); color: var(--cream);
   border-bottom: 1px solid transparent; transition: border-color 0.2s;
 }
@@ -166,7 +166,7 @@ p { text-wrap: pretty; }
 
 .menu {
   width: 100%; max-width: none; height: 100dvh; max-height: none;
-  border: 0; padding: 0 var(--gutter) 32px; overflow-y: auto;
+  border: 0; padding: env(safe-area-inset-top, 0px) var(--gutter) calc(32px + env(safe-area-inset-bottom, 0px)); overflow-y: auto;
   background: var(--ink); color: var(--cream);
 }
 .menu-bar { display: flex; align-items: center; justify-content: space-between; height: var(--header-h); }
@@ -494,9 +494,15 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius
   .footer nav { justify-content: flex-start; }
 }
 
-@media (max-width: 359px) {
+@media (max-width: 389px) {
+  .mark-row:nth-child(1) .mark-src { margin-left: 6%; }
+  .mark-row:nth-child(2) .mark-src { margin-left: 3%; }
   .mark-bar { padding-left: 13px; }
   .mark-bar code { font-size: 0.6875rem; }
+}
+
+@media (max-width: 359px) {
+  .mark-bar code { font-size: 0.65625rem; }
   .drift-bar { padding-left: 14px; }
   .drift-bar code { font-size: 0.8125rem; }
   .trust-you { padding-inline: 16px; }
