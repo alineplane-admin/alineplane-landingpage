@@ -99,6 +99,7 @@ const PORTAL_ORIGIN = "";
     });
 
     $$("[data-focus-repo]").forEach((link) => link.addEventListener("click", (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       window.scrollTo({ top: 0, behavior: reduced.matches ? "auto" : "smooth" });
       window.setTimeout(() => input.focus({ preventScroll: true }), reduced.matches ? 0 : 600);
@@ -463,9 +464,14 @@ const PORTAL_ORIGIN = "";
 
   function setupReveals() {
     const nodes = $$(".reveal, .reveal-left");
-    if (!nodes.length) return;
+    const markReady = () => document.documentElement.classList.add("js-ready");
+    if (!nodes.length) {
+      markReady();
+      return;
+    }
     if (reduced.matches || !("IntersectionObserver" in window)) {
       nodes.forEach((el) => el.classList.add("is-in"));
+      markReady();
       return;
     }
     const observer = new IntersectionObserver((entries) => {
@@ -477,6 +483,7 @@ const PORTAL_ORIGIN = "";
     }, { rootMargin: "10% 0px -4% 0px", threshold: 0.01 });
     // Defer observe to the next frame so first paint isn't blocked by measuring.
     requestAnimationFrame(() => nodes.forEach((el) => observer.observe(el)));
+    markReady();
   }
 
   function setupDemoEmbed() {
@@ -568,9 +575,19 @@ const PORTAL_ORIGIN = "";
     observer.observe(root);
   }
 
+  function jumpTo(y) {
+    const html = document.documentElement;
+    const previous = html.style.scrollBehavior;
+    html.style.scrollBehavior = "auto";
+    window.scrollTo(0, y);
+    html.style.scrollBehavior = previous;
+  }
+
   function setupViewTransitions() {
     if (!document.startViewTransition || reduced.matches) return;
     document.addEventListener("click", (event) => {
+      if (event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const link = event.target.closest('a[href^="#"]');
       if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
       if (link.hasAttribute("data-focus-repo")) return;
@@ -582,28 +599,38 @@ const PORTAL_ORIGIN = "";
       const header = $(".header");
       const offset = (header ? header.getBoundingClientRect().height : 0) + 16;
       const go = () => {
-        if (id === "top") window.scrollTo(0, 0);
+        if (id === "top") jumpTo(0);
         else {
           const y = target.getBoundingClientRect().top + window.scrollY - offset;
-          window.scrollTo(0, Math.max(0, y));
+          jumpTo(Math.max(0, y));
         }
         history.pushState(null, "", id === "top" ? "#" : `#${id}`);
+        if (target !== document.body && target.hasAttribute("tabindex")) {
+          target.focus({ preventScroll: true });
+        }
       };
       document.startViewTransition(go);
     });
   }
 
-  setupAnalyticsClicks();
-  setupRepoForm();
-  setupSignupForm();
-  setupFinder();
-  setupDrift();
-  setupTrust();
-  setupHeader();
-  setupScrollSpy();
-  setupViewTransitions();
+  function safeSetup(fn) {
+    try { fn(); } catch (_) {
+      $$(".reveal, .reveal-left").forEach((el) => el.classList.add("is-in"));
+      document.documentElement.classList.remove("js");
+    }
+  }
 
-  setupReveals();
+  // Reveals first so a later initializer failure cannot leave copy hidden.
+  safeSetup(setupReveals);
+  safeSetup(setupAnalyticsClicks);
+  safeSetup(setupRepoForm);
+  safeSetup(setupSignupForm);
+  safeSetup(setupFinder);
+  safeSetup(setupDrift);
+  safeSetup(setupTrust);
+  safeSetup(setupHeader);
+  safeSetup(setupScrollSpy);
+  safeSetup(setupViewTransitions);
 
   // YouTube + terminal typing wait for intent so first paint stays light.
   let enhanced = false;

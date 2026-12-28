@@ -262,6 +262,28 @@ await check("small phones: hero code stays inside its bar, no sideways scroll", 
   }
 });
 
+await check("skip link moves focus into main", async () => {
+  const page = await browser.newPage();
+  await page.goto(url);
+  await page.locator(".skip-link").focus();
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.activeElement && document.activeElement.id === "main");
+  await page.close();
+});
+
+await check("modified hash clicks are not intercepted", async () => {
+  const page = await browser.newPage();
+  await page.goto(url);
+  const prevented = await page.evaluate(() => {
+    const link = document.querySelector('.nav a[href="#tiers"]');
+    const event = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, ctrlKey: true });
+    link.dispatchEvent(event);
+    return event.defaultPrevented;
+  });
+  assert.equal(prevented, false);
+  await page.close();
+});
+
 await check("reduced motion: approval resolves at once", async () => {
   const page = await browser.newPage({ reducedMotion: "reduce" });
   await page.goto(url);
@@ -277,6 +299,8 @@ await check("no JavaScript: all six scans and the tiers are still readable", asy
   await page.goto(url);
   assert.equal(await page.locator(".scan:visible").count(), 6);
   assert.equal(await page.locator(".tier:visible").count(), 3);
+  assert.ok(await page.locator("#faq-title").isVisible());
+  assert.ok(await page.locator("#how-title").isVisible());
   await context.close();
 });
 

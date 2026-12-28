@@ -71,9 +71,15 @@
   <link rel="preload" href="assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/ap-scans.css">
-  <script>document.documentElement.classList.add("js");</script>
+  <script>
+    document.documentElement.classList.add("js");
+    window.setTimeout(function () {
+      var root = document.documentElement;
+      if (!root.classList.contains("js-ready")) root.classList.remove("js");
+    }, 3000);
+  </script>
   <script src="js/ap-scans.js" defer></script>
-  <script src="js/main.js" defer></script>
+  <script src="js/main.js" defer onerror="document.documentElement.classList.remove('js')"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
