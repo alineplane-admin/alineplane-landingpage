@@ -25,7 +25,7 @@ The page is built from the logo: tapered bars whose tips line up. That shape
 carries code into the account in the hero, and recurs in the explorer, drift
 and account diagrams. Copper means "needs you", sage means "running".
 
-Inter Tight for text and JetBrains Mono for code, both self-hosted from
+Bricolage Grotesque for text and JetBrains Mono for code, both self-hosted from
 `assets/fonts/` with their OFL licences. Colour tokens live on `:root` in
 `css/styles.css`. Motion respects `prefers-reduced-motion`.
 
@@ -42,7 +42,7 @@ css/styles.css         page styles and tokens
 css/ap-scans.css       scan explorer
 js/main.js             forms, analytics, tier finder, drift demo, menu
 js/ap-scans.js         scan explorer
-assets/fonts/          self-hosted Inter Tight + JetBrains Mono (OFL)
+assets/fonts/          self-hosted Bricolage Grotesque + JetBrains Mono (OFL)
 scripts/scans.json     explorer content: repos, pinned commits, cited lines
 scripts/scans.mjs      writes the explorer panels into index.html, checks citations
 scripts/check-site.mjs browser checks

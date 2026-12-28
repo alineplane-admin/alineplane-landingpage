@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Alineplane | Production infrastructure from your GitHub repo</title>
-  <meta name="description" content="Alineplane reads your GitHub repo, writes an infrastructure plan that cites the file and line behind every resource, then builds and runs it in your own cloud account once you approve.">
+  <meta name="description" content="Alineplane reads your GitHub repo and writes an infrastructure plan that cites the file and line behind every resource. After you approve, we build and run it in your own cloud account.">
   <link rel="canonical" href="https://alineplane.com/">
   <script type="application/ld+json">
   {
@@ -22,7 +22,7 @@
           "height": 512
         },
         "email": "hello@alineplane.com",
-        "description": "Alineplane plans, builds, and runs production infrastructure in the customer's own cloud account, from a read-only scan of their GitHub repo."
+        "description": "Alineplane scans a GitHub repo read-only, writes a cited infrastructure plan, and operates the approved resources in the customer's own cloud account."
       },
       {
         "@type": "WebSite",
@@ -37,7 +37,7 @@
         "name": "Alineplane",
         "serviceType": "Managed cloud infrastructure",
         "provider": { "@id": "https://alineplane.com/#organization" },
-        "description": "A cited infrastructure plan from a read-only repo scan, provisioned with Crossplane into the customer's own AWS, Azure, or GCP account after approval.",
+        "description": "A cited infrastructure plan from a read-only repo scan, then provisioned into the customer's own AWS, Azure, or GCP account after approval.",
         "offers": [
           { "@type": "Offer", "name": "Free analysis", "price": "0", "priceCurrency": "USD" },
           { "@type": "Offer", "name": "Lightweight", "priceSpecification": { "@type": "UnitPriceSpecification", "price": "500", "priceCurrency": "USD", "unitCode": "MON" } },
@@ -53,27 +53,33 @@
   <meta property="og:site_name" content="Alineplane">
   <meta property="og:url" content="https://alineplane.com/">
   <meta property="og:title" content="Production infrastructure from your GitHub repo">
-  <meta property="og:description" content="A plan that cites the file and line behind every resource. Built and run in your own cloud account, once you approve.">
+  <meta property="og:description" content="Alineplane writes a plan that cites the file and line behind every resource, then builds and runs it in your own cloud account after you approve.">
   <meta property="og:image" content="https://alineplane.com/og.png?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Alineplane. Cleared for takeoff. Ready for production.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Production infrastructure from your GitHub repo">
-  <meta name="twitter:description" content="A plan that cites the file and line behind every resource. Built and run in your own cloud account, once you approve.">
+  <meta name="twitter:description" content="Alineplane writes a plan that cites the file and line behind every resource, then builds and runs it in your own cloud account after you approve.">
   <meta name="twitter:image" content="https://alineplane.com/og.png?v=2">
   <meta name="theme-color" content="#0F1A17">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="icon" href="/icon-512.png" type="image/png" sizes="512x512">
-  <link rel="preload" href="assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/bricolage-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/ap-scans.css">
-  <script>document.documentElement.classList.add("js");</script>
+  <script>
+    document.documentElement.classList.add("js");
+    window.setTimeout(function () {
+      var root = document.documentElement;
+      if (!root.classList.contains("js-ready")) root.classList.remove("js");
+    }, 3000);
+  </script>
   <script src="js/ap-scans.js" defer></script>
-  <script src="js/main.js" defer></script>
+  <script src="js/main.js" defer onerror="document.documentElement.classList.remove('js')"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -123,26 +129,23 @@
 
     <section class="hero" aria-labelledby="hero-title">
       <div class="container">
+        <p class="hero-brand">Aline<em>plane</em></p>
         <div class="hero-top">
           <div class="hero-lead">
             <p class="cohort-badge">January 2027 Founding Cohort — 3 Design Partner slots</p>
-            <h1 id="hero-title">Run production without hiring a platform engineer.</h1>
+            <h1 id="hero-title">Keep production running without hiring a platform engineer.</h1>
           </div>
           <div class="hero-side">
-            <p class="lede">Alineplane reads your GitHub repo and writes an infrastructure plan that cites the file and line behind every resource. You approve it. We build it and run it in your own cloud account.</p>
+            <p class="lede">Alineplane reads your GitHub repo and writes an infrastructure plan that cites the file and line behind every resource. After you approve the plan, we build it and run it in your own cloud account.</p>
             <form class="repo-form" id="repo-form" data-portal-path="/analyze" novalidate>
               <label class="sr-only" for="hero-repo">Public GitHub repository URL</label>
               <input id="hero-repo" name="repo" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="github.com/your-org/your-app" aria-describedby="hero-repo-error hero-fine" required>
               <button type="submit" class="btn btn-primary" data-event="analyze_click">Get my plan</button>
               <p class="field-error" id="hero-repo-error" role="alert" hidden></p>
             </form>
-            <p class="fine" id="hero-fine">Free and read-only. Azure first, with AWS and GCP in preview.</p>
+            <p class="fine" id="hero-fine">The scan is free and read-only. Azure is supported first, and AWS and GCP are in preview.</p>
             <div class="hero-actions">
               <a href="#review" class="demo-link" data-cohort="founding" data-event="founding_cohort_cta">Apply for a Design Partner slot</a>
-              <a href="https://www.youtube.com/watch?v=TxvaQ2jGvU4" target="_blank" rel="noopener" class="demo-link" data-event="watch_demo_click">
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z" fill="currentColor"/></svg>
-                Watch the 2-minute demo
-              </a>
             </div>
           </div>
         </div>
@@ -174,24 +177,51 @@
             </li>
           </ol>
           </div>
-          <figcaption id="mark-cap">From our scan of <a href="https://github.com/medplum/medplum" target="_blank" rel="noopener">medplum/medplum</a>, a public healthcare repo. They’re not a customer. Open any line on GitHub and check it.</figcaption>
+          <figcaption id="mark-cap">From our scan of <a href="https://github.com/medplum/medplum" target="_blank" rel="noopener">medplum/medplum</a>, a public healthcare repo that is not a customer. Open any cited line on GitHub and check it.</figcaption>
         </figure>
+
+        <div class="hero-demo" data-demo id="demo">
+          <div class="demo-shell" data-demo-shell>
+            <a class="demo-facade" data-demo-facade href="https://www.youtube.com/watch?v=TxvaQ2jGvU4" target="_blank" rel="noopener" data-event="watch_demo_click">
+              <span>Watch the 2-minute demo</span>
+            </a>
+          </div>
+          <noscript>
+            <p class="demo-fallback"><a href="https://www.youtube.com/watch?v=TxvaQ2jGvU4" rel="noopener">Watch the 2-minute Alineplane demo on YouTube</a></p>
+          </noscript>
+          <p class="demo-caption">Muted and looping. Scroll here and it plays in place, with no controls overlay.</p>
+        </div>
       </div>
     </section>
 
     <section class="section" id="how-it-works" aria-labelledby="how-title">
       <div class="container">
-        <div class="section-head">
-          <h2 id="how-title">Follow a line of code into your cloud.</h2>
-          <p>These are real scans of six public repos, including the parts our analyzer couldn’t handle. Pick one, open its citations on GitHub, then approve the plan.</p>
+        <div class="section-head wide reveal">
+          <h2 id="how-title">Trace a line of code to a resource in your cloud.</h2>
+          <p>These are real scans of six public repos, including the parts our analyzer couldn't handle. Pick a repo, open its citations on GitHub, and approve the plan in the explorer.</p>
         </div>
 
-        <ol class="stages" data-stages>
-          <li data-stage="scan"><h3>Scan</h3><p>Read-only. We read manifests, Dockerfiles, compose files, and source. Your users’ data never comes into it.</p></li>
-          <li data-stage="plan"><h3>Plan</h3><p>Every resource cites a file and line, with sizing and a monthly cloud cost estimate.</p></li>
-          <li data-stage="approve"><h3>Approve</h3><p>Nothing is created until you say so. If we can’t provision something yet, the plan tells you.</p></li>
-          <li data-stage="build"><h3>Build and run</h3><p>Crossplane creates the resources in your account, and we keep operating them.</p></li>
-        </ol>
+        <div class="journey">
+          <div class="journey-rail">
+            <ol class="stages" data-stages>
+              <li data-stage="scan"><h3>Scan</h3><p>The scan is read-only. We read manifests, Dockerfiles, compose files, and source code, and we never touch your users' data.</p></li>
+              <li data-stage="plan"><h3>Plan</h3><p>Each resource in the plan cites a file and line, and includes sizing plus a monthly cloud cost estimate.</p></li>
+              <li data-stage="approve"><h3>Approve</h3><p>We don't create anything until you approve. If we can't provision a resource yet, the plan says so.</p></li>
+              <li data-stage="build"><h3>Build and run</h3><p>We create the resources in your cloud account and keep operating them after that.</p></li>
+            </ol>
+          </div>
+          <aside class="terminal reveal" aria-label="A scan as it looks from your laptop" data-terminal>
+            <div class="terminal-bar">
+              <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+              <span>alineplane scan</span>
+            </div>
+            <pre data-terminal-out><span class="prompt">$</span> alineplane scan github.com/your-org/your-app
+<span class="out">→ reading Dockerfiles, compose files, package manifests…</span>
+<span class="out">→ matching lines to cloud resources…</span>
+<span class="ok">→ plan ready: 6 resources cited, 2 gaps called out</span>
+<span class="out">→ nothing created until you approve</span></pre>
+          </aside>
+        </div>
 
         <div class="explorer" id="scans" data-explorer>
           <div class="scan-tabs" data-scan-tabs aria-label="Choose a scanned repo"></div>
@@ -202,7 +232,7 @@
               <h3><a href="https://github.com/aws-containers/retail-store-sample-app/tree/d7a380b843e0759e58754f74188ea18252a51415" target="_blank" rel="noopener">aws-containers/retail-store-sample-app</a></h3>
               <p>716 files, JavaScript/TypeScript, 5 processes</p>
             </header>
-            <div class="trace-cols" aria-hidden="true"><span>Line in the repo</span><span>Crossplane claim</span><span>Your AWS account</span></div>
+            <div class="trace-cols" aria-hidden="true"><span>Line in the repo</span><span>Plan claim</span><span>Your AWS account</span></div>
             <ol class="traces">
               <li class="trace" data-state="planned" data-claim="Workload" data-res="Web service" data-note="3 replicas">
                 <a class="trace-src" href="https://github.com/aws-containers/retail-store-sample-app/blob/d7a380b843e0759e58754f74188ea18252a51415/src/ui/Dockerfile#L73" target="_blank" rel="noopener">
@@ -266,7 +296,7 @@
               <h3><a href="https://github.com/medplum/medplum/tree/0dde0a173577eab4a98f2f31d32f34ce281e6e2c" target="_blank" rel="noopener">medplum/medplum</a></h3>
               <p>4,000 files (scan cap), JavaScript/TypeScript and Python</p>
             </header>
-            <div class="trace-cols" aria-hidden="true"><span>Line in the repo</span><span>Crossplane claim</span><span>Your AWS account</span></div>
+            <div class="trace-cols" aria-hidden="true"><span>Line in the repo</span><span>Plan claim</span><span>Your AWS account</span></div>
             <ol class="traces">
               <li class="trace" data-state="planned" data-claim="Workload" data-res="Web service" data-note="3 replicas, TLS">
                 <a class="trace-src" href="https://github.com/medplum/medplum/blob/0dde0a173577eab4a98f2f31d32f34ce281e6e2c/Dockerfile#L38" target="_blank" rel="noopener">
@@ -309,7 +339,7 @@
               <h3><a href="https://github.com/OpenBankProject/OBP-API/tree/d7c9fd936eb2bbc43dfdbb326eab8e32fe79ef1c" target="_blank" rel="noopener">OpenBankProject/OBP-API</a></h3>
               <p>1,976 files, mostly Scala, 15 SQL migrations</p>
             </header>
-            <div class="trace-cols" aria-hidden="true"><span>Line in the repo</span><span>Crossplane claim</span><span>Your Azure account</span></div>
+            <div class="trace-cols" aria-hidden="true"><span>Line in the repo</span><span>Plan claim</span><span>Your Azure account</span></div>
             <ol class="traces">
               <li class="trace" data-state="planned" data-claim="Workload" data-res="obp-api" data-note="3 replicas">
                 <a class="trace-src" href="https://github.com/OpenBankProject/OBP-API/blob/d7c9fd936eb2bbc43dfdbb326eab8e32fe79ef1c/development/docker/Dockerfile.dev#L14" target="_blank" rel="noopener">
@@ -364,7 +394,7 @@
               <h3><a href="https://github.com/GoogleCloudPlatform/microservices-demo/tree/c7cb6d5bfd6ea3aed768634ebbcb98cb7a523712" target="_blank" rel="noopener">GoogleCloudPlatform/microservices-demo</a></h3>
               <p>364 files, JavaScript/TypeScript and Python</p>
             </header>
-            <div class="trace-cols" aria-hidden="true"><span>Line in the repo</span><span>Crossplane claim</span><span>Your GCP account</span></div>
+            <div class="trace-cols" aria-hidden="true"><span>Line in the repo</span><span>Plan claim</span><span>Your GCP account</span></div>
             <ol class="traces">
               <li class="trace" data-state="planned" data-claim="Workload" data-res="Web service" data-note="3 replicas, sticky sessions">
                 <a class="trace-src" href="https://github.com/GoogleCloudPlatform/microservices-demo/blob/c7cb6d5bfd6ea3aed768634ebbcb98cb7a523712/src/frontend/Dockerfile#L43" target="_blank" rel="noopener">
@@ -396,7 +426,7 @@
               <h3><a href="https://github.com/open-telemetry/opentelemetry-demo/tree/b825c7c257268081dcfeff52d0f053fce1ef2561" target="_blank" rel="noopener">open-telemetry/opentelemetry-demo</a></h3>
               <p>614 files, JavaScript/TypeScript and Python</p>
             </header>
-            <div class="trace-cols" aria-hidden="true"><span>Line in the repo</span><span>Crossplane claim</span><span>Your GCP account</span></div>
+            <div class="trace-cols" aria-hidden="true"><span>Line in the repo</span><span>Plan claim</span><span>Your GCP account</span></div>
             <ol class="traces">
               <li class="trace" data-state="planned" data-claim="Workload" data-res="Web service" data-note="3 replicas">
                 <a class="trace-src" href="https://github.com/open-telemetry/opentelemetry-demo/blob/b825c7c257268081dcfeff52d0f053fce1ef2561/src/frontend/package.json#L45" target="_blank" rel="noopener">
@@ -429,7 +459,7 @@
               <h3><a href="https://github.com/dotnet/eShop/tree/5e526931f74a61243c314ceb9978bdacb80cb92a" target="_blank" rel="noopener">dotnet/eShop</a></h3>
               <p>1,141 files, 546 of them C#</p>
             </header>
-            <div class="trace-cols" aria-hidden="true"><span>Line in the repo</span><span>Crossplane claim</span><span>Your Azure account</span></div>
+            <div class="trace-cols" aria-hidden="true"><span>Line in the repo</span><span>Plan claim</span><span>Your Azure account</span></div>
             <ol class="traces">
               <li class="trace" data-state="unread" data-claim="" data-res="PostgreSQL" data-note="">
                 <a class="trace-src" href="https://github.com/dotnet/eShop/blob/5e526931f74a61243c314ceb9978bdacb80cb92a/src/eShop.AppHost/AppHost.cs#L12" target="_blank" rel="noopener">
@@ -469,15 +499,15 @@
             </div>
           </div>
         </div>
-        <p class="explorer-note">None of these projects are customers, and approving a plan here only simulates the build. Real plans also carry a cloud cost estimate, which these published scans don’t include.</p>
+        <p class="explorer-note">None of these projects are customers. Approving a plan in this explorer only simulates the build. A real plan also includes a cloud cost estimate, which these published scans leave out.</p>
       </div>
     </section>
 
     <section class="section ink" id="states" aria-labelledby="states-title">
       <div class="container">
-        <div class="section-head">
-          <h2 id="states-title">Then we keep it lined up.</h2>
-          <p>The plan you approved is the desired state. Crossplane keeps comparing it with what’s running in your account and closes any gap. Every change leaves a record you can show someone.</p>
+        <div class="section-head reveal">
+          <h2 id="states-title">We keep the running setup matched to the plan you approved.</h2>
+          <p>The plan you approved is the desired state. We keep comparing it with what's running in your account and close any gap, and every change is recorded so you can show it later.</p>
         </div>
         <div class="drift" data-drift data-state="aligned">
           <dl class="drift-bars">
@@ -510,12 +540,12 @@
 
     <section class="section" id="account" aria-labelledby="account-title">
       <div class="container">
-        <div class="section-head">
-          <h2 id="account-title">It runs in your account, on your bill.</h2>
-          <p>After you approve the plan, you grant a scoped role that can manage the services in it and nothing else. There’s no long-lived key to leak, because we never create or store one.</p>
+        <div class="section-head reveal">
+          <h2 id="account-title">The infrastructure runs in your account, on your cloud bill.</h2>
+          <p>Once you approve the plan, you grant a scoped role that can manage only the services in it. We never create or store a long-lived key for your account.</p>
         </div>
 
-        <div class="trust" data-trust>
+        <div class="trust reveal" data-trust>
           <fieldset class="segmented" data-trust-switch hidden>
             <legend class="sr-only">Cloud provider</legend>
             <label><input type="radio" name="trust-cloud" value="azure" checked><span>Azure</span></label>
@@ -523,7 +553,7 @@
             <label><input type="radio" name="trust-cloud" value="gcp"><span>GCP</span></label>
           </fieldset>
           <div class="trust-flow" aria-live="polite">
-            <div class="trust-us"><strong>Alineplane</strong><span>Crossplane control plane</span></div>
+            <div class="trust-us"><strong>Alineplane</strong><span>Runs the infrastructure</span></div>
             <div class="trust-link"><span data-trust-how>Managed identity</span><i aria-hidden="true"></i><span class="trust-sub">Short-lived, federated</span></div>
             <div class="trust-you">
               <p data-trust-name>Your Azure account</p>
@@ -545,10 +575,10 @@
 
     <section class="section section-tight" id="compliance" aria-labelledby="evidence-title">
       <div class="container evidence">
-        <div class="section-head">
-          <h2 id="evidence-title">We produce the evidence. Your auditor certifies you.</h2>
-          <p>Controls are set when a resource is created, not retrofitted before an audit. These come straight from the healthcare and banking scans above.</p>
-          <p>We’ll never promise you a certification date. Alineplane is pre-launch: we provision controls and audit evidence; your independent auditor certifies. We do not claim SOC 2 Type I or Type II certification, or HIPAA attestation, today.</p>
+        <div class="section-head reveal">
+          <h2 id="evidence-title">We produce the evidence, and your auditor certifies you.</h2>
+          <p>We set controls when a resource is created, so they are already in place before an audit. The rows below come from the healthcare and banking scans above.</p>
+          <p>We won't promise a certification date. Alineplane is pre-launch: we provision controls and audit evidence; your independent auditor certifies. We do not claim SOC 2 Type I or Type II certification, or HIPAA attestation, today.</p>
         </div>
         <div class="evidence-body">
           <aside class="security-proof" aria-labelledby="security-proof-title">
@@ -644,9 +674,9 @@
 
     <section class="section white" id="tiers" aria-labelledby="tiers-title">
       <div class="container">
-        <div class="section-head">
-          <h2 id="tiers-title">A fraction of one platform hire.</h2>
-          <p>A platform engineer costs $150k to $220k+ a year, fully loaded, and it often takes 3 to 9 months to reach production you’d show an auditor. Cloud spend is separate either way.</p>
+        <div class="section-head reveal">
+          <h2 id="tiers-title">Less than the cost of hiring one platform engineer.</h2>
+          <p>A platform engineer costs $150k to $220k+ a year fully loaded, and reaching production you'd show an auditor often takes 3 to 9 months. You still pay cloud spend separately.</p>
         </div>
 
         <div class="finder" data-finder hidden>
@@ -674,8 +704,8 @@
           </div>
         </div>
 
-        <div class="free-row">
-          <p><strong>Free analysis, $0.</strong> Send a repo and get a cited plan with an architecture diagram, a cloud cost estimate, and a list of anything we can’t provision yet. Then a 15-minute SOC 2 readiness and repo scan with our team.</p>
+        <div class="free-row reveal">
+          <p><strong>Free analysis is $0.</strong> Send a repo and you'll get a cited plan with an architecture diagram, a cloud cost estimate, and a list of anything we can't provision yet, then a 15-minute SOC 2 readiness and repo scan with our team.</p>
           <a class="btn btn-outline" href="#review" data-event="book_review_click" data-cohort-clear>Book the 15-minute scan</a>
         </div>
 
@@ -751,37 +781,41 @@
 
     <section class="section" id="fit" aria-labelledby="fit-title">
       <div class="container fit">
-        <h2 id="fit-title">Some teams shouldn’t buy this.</h2>
-        <div>
-          <h3>Wait, or skip us, if</h3>
-          <ul>
-            <li>You’re pre-launch. A simple app host is cheaper and faster until you have users.</li>
-            <li>You want the cheapest possible hosting.</li>
-            <li>You have a platform team that wants to own every file.</li>
-          </ul>
+        <div class="fit-intro reveal">
+          <h2 id="fit-title">Some teams should wait before buying this.</h2>
         </div>
-        <div>
-          <h3>Talk to us if</h3>
-          <ul>
-            <li>You have 1,000 or more monthly active users in production.</li>
-            <li>A customer, investor, or buyer asked if you’re SOC 2 ready, and you need a credible answer.</li>
-            <li>Your engineers should be shipping product, not learning to run infrastructure.</li>
-          </ul>
+        <div class="fit-cols reveal">
+          <div>
+            <h3>Skip us, or wait, if</h3>
+            <ul>
+              <li>You're still pre-launch. Until you have users, a simple app host is cheaper and faster.</li>
+              <li>You mainly want the cheapest hosting you can find.</li>
+              <li>You already have a platform team that wants to own every infrastructure file.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Talk to us if</h3>
+            <ul>
+              <li>You have 1,000 or more monthly active users in production.</li>
+              <li>A customer, investor, or buyer asked whether you're SOC 2 ready, and you need a credible answer.</li>
+              <li>Your engineers are spending time on infrastructure when they should be shipping product.</li>
+            </ul>
+          </div>
         </div>
       </div>
     </section>
 
     <section class="section section-tight" id="faq" aria-labelledby="faq-title">
       <div class="container faq-wrap">
-        <h2 id="faq-title">Before you send us a repo</h2>
-        <div class="faq">
+        <h2 id="faq-title" class="reveal">Questions before you send a repo</h2>
+        <div class="faq reveal">
           <details>
             <summary>How do you decide what infrastructure I need?</summary>
-            <p>From your code. If <code>package.json</code> depends on <code>pg</code>, the plan says PostgreSQL and points to that line. If we can’t provision something yet, the plan says so instead of guessing.</p>
+            <p>We decide from your code. If <code>package.json</code> depends on <code>pg</code>, the plan says PostgreSQL and points to that line. If we can't provision something yet, the plan says so and doesn't guess.</p>
           </details>
           <details>
             <summary>Which languages can you read?</summary>
-            <p>JavaScript, TypeScript, and Python today. Dockerfiles, compose files, and SQL migrations help with the rest. When we can’t read enough, you get a thin plan, like the .NET repo above.</p>
+            <p>We can read JavaScript, TypeScript, and Python today. Dockerfiles, compose files, and SQL migrations help with the rest. If we can't read enough, you get a thin plan, like the .NET repo above.</p>
           </details>
           <details>
             <summary>Can anything be created without my approval?</summary>
@@ -789,11 +823,11 @@
           </details>
           <details>
             <summary>What access do you need to my cloud account?</summary>
-            <p>A scoped role that can create and manage only the services in your approved plan, granted after you approve it. It’s federated: AWS role assumption, Azure managed identity, or GCP service account impersonation. We never create or store long-lived credentials for your account.</p>
+            <p>After you approve the plan, you grant a scoped role that can create and manage only the services in it. Access is federated through AWS role assumption, Azure managed identity, or GCP service account impersonation. We never create or store long-lived credentials for your account.</p>
           </details>
           <details>
             <summary>Which clouds do you support?</summary>
-            <p>Azure first. AWS and GCP are in preview. Everything runs in your own account on all three.</p>
+            <p>We support Azure first. AWS and GCP are in preview. On all three, everything runs in your own account.</p>
           </details>
           <details>
             <summary>Is cloud spend included in the price?</summary>
@@ -801,7 +835,7 @@
           </details>
           <details>
             <summary>Will you make us SOC 2, HIPAA, or PCI compliant?</summary>
-            <p>We provide enforced infrastructure controls, a change trail, control mappings, and packaged evidence. Your auditor certifies you, and we never promise a date. We do not claim SOC 2 Type I or Type II certification, or HIPAA attestation, today. Dedicated HIPAA and PCI clusters are available on Standard, priced after review, and included in Enterprise.</p>
+            <p>We set up enforced infrastructure controls and give you a change trail, control mappings, and packaged evidence. Your auditor certifies you, and we don't promise a date. We do not claim SOC 2 Type I or Type II certification, or HIPAA attestation, today. Dedicated HIPAA and PCI clusters are available on Standard, priced after review, and included in Enterprise.</p>
           </details>
           <details>
             <summary>What is the January 2027 Founding Cohort?</summary>
@@ -809,7 +843,7 @@
           </details>
           <details>
             <summary>Do you train models on my code?</summary>
-            <p>No. Our models are learning from CNCF reference architectures, and learning from reviewed plans comes next. Your code never trains them.</p>
+            <p>No. Our models learn from CNCF reference architectures, and the next step is learning from reviewed plans. Your code is never used to train them.</p>
           </details>
           <details>
             <summary>What happens if I leave?</summary>
@@ -821,7 +855,7 @@
 
     <section class="section ink review" id="review" aria-labelledby="review-title">
       <div class="container review-inner">
-        <div class="review-copy">
+        <div class="review-copy reveal">
           <h2 id="review-title">Apply for a January 2027 Design Partner slot.</h2>
           <p>Three slots left. Or book a free 15-minute SOC 2 readiness and repo scan — same form, no commitment.</p>
           <ol>
@@ -829,7 +863,7 @@
             <li>You get a reply with a time and a first-pass plan, cited by file and line.</li>
             <li>We walk through readiness, evidence, and whether a Founding Cohort slot fits.</li>
           </ol>
-          <p class="fine">Nothing gets created until you approve a plan. Prefer email? <a href="mailto:hello@alineplane.com">hello@alineplane.com</a></p>
+          <p class="fine">There's no commitment, and nothing gets created until you approve a plan. You can also email us: <a href="mailto:hello@alineplane.com">hello@alineplane.com</a></p>
         </div>
 
         <div class="form-card">
@@ -874,8 +908,8 @@
             <p class="signup-error" data-signup-error role="alert" hidden></p>
           </form>
           <div id="signup-success" class="signup-success" role="status" tabindex="-1" hidden>
-            <h3>Got it. Thank you.</h3>
-            <p>We’ll reply with a time and, if you sent a repo, a first-pass plan.</p>
+            <h3>Thanks, we received it.</h3>
+            <p>We'll reply with a time. If you sent a repo, we'll include a first-pass plan.</p>
           </div>
           <noscript><p>This form needs JavaScript. Email <a href="mailto:hello@alineplane.com">hello@alineplane.com</a> with your repo and we’ll take it from there.</p></noscript>
         </div>
@@ -896,7 +930,7 @@
         <a href="#review" data-cohort="founding" data-event="founding_cohort_cta">Apply for a slot</a>
         <a href="mailto:hello@alineplane.com">hello@alineplane.com</a>
       </nav>
-      <p>© 2026 Alineplane. Your cloud provider bills cloud usage. Your auditor issues certifications. Neither of those is us.</p>
+      <p>© 2026 Alineplane. Cloud usage is billed by your cloud provider, and certifications are issued by your auditor.</p>
     </div>
   </footer>
 </body>

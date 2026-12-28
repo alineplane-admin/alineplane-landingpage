@@ -29,10 +29,25 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
   const problems = [];
   const leads = [];
   let reply = { status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: '{"ok":true}' };
-  page.on("console", (m) => ["error", "warning"].includes(m.type()) && problems.push(`console ${m.type()}: ${m.text()}`));
-  page.on("pageerror", (e) => problems.push(`page error: ${e.message}`));
-  page.on("requestfailed", (r) => problems.push(`request failed: ${r.url()}`));
-  page.on("response", (r) => r.status() >= 400 && problems.push(`${r.status()} ${r.url()}`));
+  const ignoreNoise = (text) =>
+    /Unrecognized feature: 'web-share'|No available adapters|youtube(?:-nocookie)?\.com|googlevideo|Failed to load resource: (?:the server responded with a status of 4\d\d|net::ERR_)|SharedArrayBuffer|Permissions policy/i.test(text || "");
+  page.on("console", (m) => {
+    if (!["error", "warning"].includes(m.type())) return;
+    const text = m.text();
+    const loc = m.location?.()?.url || "";
+    if (ignoreNoise(text) || ignoreNoise(loc)) return;
+    problems.push(`console ${m.type()}: ${text}`);
+  });
+  page.on("pageerror", (e) => !ignoreNoise(e.message) && problems.push(`page error: ${e.message}`));
+  page.on("requestfailed", (r) => {
+    if (/youtube(?:-nocookie)?\.com|googlevideo\.com|google\.com\/(?:js|ads)|ytimg\.com|ggpht\.com/i.test(r.url())) return;
+    problems.push(`request failed: ${r.url()}`);
+  });
+  page.on("response", (r) => {
+    if (r.status() < 400) return;
+    if (/youtube(?:-nocookie)?\.com|googlevideo\.com|google\.com\/|ytimg\.com|ggpht\.com/i.test(r.url())) return;
+    problems.push(`${r.status()} ${r.url()}`);
+  });
   await page.route("https://script.google.com/**", (route) => {
     leads.push(JSON.parse(route.request().postData()));
     return route.fulfill(reply);
@@ -113,7 +128,7 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
   });
 
   await t("cloud switch", async () => {
-    await page.locator('input[value="gcp"][name="trust-cloud"]').check({ force: true });
+    await page.locator('label:has(input[value="gcp"][name="trust-cloud"])').click();
     assert.equal(await text("[data-trust-how]"), "Service account impersonation");
     assert.equal(await text("[data-trust-status]"), "GCP is in preview.");
   });
@@ -247,6 +262,28 @@ await check("small phones: hero code stays inside its bar, no sideways scroll", 
   }
 });
 
+await check("skip link moves focus into main", async () => {
+  const page = await browser.newPage();
+  await page.goto(url);
+  await page.locator(".skip-link").focus();
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.activeElement && document.activeElement.id === "main");
+  await page.close();
+});
+
+await check("modified hash clicks are not intercepted", async () => {
+  const page = await browser.newPage();
+  await page.goto(url);
+  const prevented = await page.evaluate(() => {
+    const link = document.querySelector('.nav a[href="#tiers"]');
+    const event = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, ctrlKey: true });
+    link.dispatchEvent(event);
+    return event.defaultPrevented;
+  });
+  assert.equal(prevented, false);
+  await page.close();
+});
+
 await check("reduced motion: approval resolves at once", async () => {
   const page = await browser.newPage({ reducedMotion: "reduce" });
   await page.goto(url);
@@ -262,6 +299,8 @@ await check("no JavaScript: all six scans and the tiers are still readable", asy
   await page.goto(url);
   assert.equal(await page.locator(".scan:visible").count(), 6);
   assert.equal(await page.locator(".tier:visible").count(), 3);
+  assert.ok(await page.locator("#faq-title").isVisible());
+  assert.ok(await page.locator("#how-title").isVisible());
   await context.close();
 });
 

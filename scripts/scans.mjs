@@ -52,7 +52,7 @@ function panel(scan, i) {
               <h3><a href="https://github.com/${scan.repo}/tree/${scan.sha}" target="_blank" rel="noopener">${esc(scan.repo)}</a></h3>
               <p>${esc(scan.facts)}</p>
             </header>
-            <div class="trace-cols" aria-hidden="true"><span>Line in the repo</span><span>Crossplane claim</span><span>Your ${cloud} account</span></div>
+            <div class="trace-cols" aria-hidden="true"><span>Line in the repo</span><span>Plan claim</span><span>Your ${cloud} account</span></div>
             <ol class="traces">${scan.rows.map((r) => row(scan, r)).join("")}
             </ol>${list("scan-controls", `Added by the ${esc(scan.compliance || "")} profile`, controls)}${list("scan-warnings", "Also flagged", warnings)}
           </section>`;

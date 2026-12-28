@@ -46,7 +46,7 @@ const REQUIRED_DIST_FILES = [
   "js/main.js",
   "js/ap-scans.js",
   // Self-hosted fonts preloaded by index.html (must ship with Pages).
-  "assets/fonts/inter-tight-latin.woff2",
+  "assets/fonts/bricolage-variable.woff2",
   "assets/fonts/jetbrains-mono-latin.woff2",
 ];
 /** HTML/JS artifacts BLA hardens and verifies before publish. */
