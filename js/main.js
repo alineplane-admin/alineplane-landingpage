@@ -263,6 +263,17 @@ const PORTAL_ORIGIN = "";
 
   const COHORT_LABEL = "January 2027 Founding Cohort — Design Partner";
 
+  function clearCohortContext() {
+    const box = $("[data-form-context]");
+    const url = new URL(window.location.href);
+    url.searchParams.delete("cohort");
+    window.history.replaceState(null, "", url);
+    if (box.dataset.label !== COHORT_LABEL) return;
+    box.hidden = true;
+    box.dataset.label = "";
+    $("span", box).textContent = "";
+  }
+
   function setupFinder() {
     const finder = $("[data-finder]");
     const range = $("#mau");
@@ -316,10 +327,9 @@ const PORTAL_ORIGIN = "";
     $$("[data-cohort]").forEach((link) => link.addEventListener("click", () => {
       setFormContext({ cohort: link.dataset.cohort }, COHORT_LABEL);
     }));
-    // Non-cohort review CTAs must clear a prior founding pick (form note + URL).
-    $$('a[href="#review"]').forEach((link) => {
-      if (link.hasAttribute("data-cohort") || link.hasAttribute("data-pick") || link.hasAttribute("data-f-cta")) return;
-      link.addEventListener("click", () => setFormContext());
+    // Readiness-scan CTAs clear only a prior founding pick (form note + cohort URL).
+    $$("[data-cohort-clear]").forEach((link) => {
+      link.addEventListener("click", () => clearCohortContext());
     });
     $("[data-form-context-clear]").addEventListener("click", () => {
       setFormContext();
