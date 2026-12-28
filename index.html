@@ -87,11 +87,12 @@
         <a href="#how-it-works">How it works</a>
         <a href="#account">Your account</a>
         <a href="#compliance">Evidence</a>
+        <a href="#compare">Compare</a>
         <a href="#tiers">Pricing</a>
         <a href="#faq">FAQ</a>
       </nav>
       <div class="header-end">
-        <a href="#review" class="btn btn-primary btn-sm" data-event="book_review_click">Book a review</a>
+        <a href="#review" class="btn btn-primary btn-sm" data-cohort="founding" data-event="founding_cohort_cta">Apply for a slot</a>
         <button class="menu-toggle" type="button" aria-haspopup="dialog" aria-controls="menu" aria-label="Open menu">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7h12M6 12h15M3 17h18"/></svg>
         </button>
@@ -110,9 +111,10 @@
       <a href="#how-it-works">How it works</a>
       <a href="#account">Your account</a>
       <a href="#compliance">Evidence</a>
+      <a href="#compare">Compare</a>
       <a href="#tiers">Pricing</a>
       <a href="#faq">FAQ</a>
-      <a href="#review" data-event="book_review_click">Book a review</a>
+      <a href="#review" data-cohort="founding" data-event="founding_cohort_cta">Apply for a slot</a>
       <a href="mailto:hello@alineplane.com">hello@alineplane.com</a>
     </nav>
   </dialog>
@@ -122,7 +124,10 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="container">
         <div class="hero-top">
-          <h1 id="hero-title">Run production without hiring a platform engineer.</h1>
+          <div class="hero-lead">
+            <p class="cohort-badge">January 2027 Founding Cohort — 3 Design Partner slots</p>
+            <h1 id="hero-title">Run production without hiring a platform engineer.</h1>
+          </div>
           <div class="hero-side">
             <p class="lede">Alineplane reads your GitHub repo and writes an infrastructure plan that cites the file and line behind every resource. You approve it. We build it and run it in your own cloud account.</p>
             <form class="repo-form" id="repo-form" data-portal-path="/analyze" novalidate>
@@ -132,10 +137,13 @@
               <p class="field-error" id="hero-repo-error" role="alert" hidden></p>
             </form>
             <p class="fine" id="hero-fine">Free and read-only. Azure first, with AWS and GCP in preview.</p>
-            <a href="https://www.youtube.com/watch?v=TxvaQ2jGvU4" target="_blank" rel="noopener" class="demo-link" data-event="watch_demo_click">
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z" fill="currentColor"/></svg>
-              Watch the 2-minute demo
-            </a>
+            <div class="hero-actions">
+              <a href="#review" class="demo-link" data-cohort="founding" data-event="founding_cohort_cta">Apply for a Design Partner slot</a>
+              <a href="https://www.youtube.com/watch?v=TxvaQ2jGvU4" target="_blank" rel="noopener" class="demo-link" data-event="watch_demo_click">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z" fill="currentColor"/></svg>
+                Watch the 2-minute demo
+              </a>
+            </div>
           </div>
         </div>
 
@@ -540,9 +548,19 @@
         <div class="section-head">
           <h2 id="evidence-title">We produce the evidence. Your auditor certifies you.</h2>
           <p>Controls are set when a resource is created, not retrofitted before an audit. These come straight from the healthcare and banking scans above.</p>
-          <p>We’ll never promise you a certification date.</p>
+          <p>We’ll never promise you a certification date. Alineplane is pre-launch: we provision controls and audit evidence; your independent auditor certifies. We do not claim SOC 2 Type I or Type II certification, or HIPAA attestation, today.</p>
         </div>
         <div class="evidence-body">
+          <aside class="security-proof" aria-labelledby="security-proof-title">
+            <h3 id="security-proof-title">Security proof, before you trust us with a role</h3>
+            <ul>
+              <li><strong>Your cloud account.</strong> Infrastructure runs in your account, on your bill. Keys stay with you.</li>
+              <li><strong>Federated access only.</strong> Short-lived identity (no long-lived static credentials). External Secrets Operator for secrets in-cluster.</li>
+              <li><strong>You approve every change.</strong> Nothing is created or mutated until you say so.</li>
+              <li><strong>Ephemeral, read-only repo analysis.</strong> We scan manifests and source; your users’ data never comes into it.</li>
+              <li><strong>Evidence, not a badge.</strong> We map controls and package the trail. Your auditor certifies you.</li>
+            </ul>
+          </aside>
           <table>
             <thead><tr><th scope="col">Requirement</th><th scope="col">What the plan sets</th></tr></thead>
             <tbody>
@@ -560,6 +578,67 @@
             <li><strong>Evidence packages.</strong> Change history, a control narrative, and load results. Included on Standard and Enterprise.</li>
           </ul>
         </div>
+      </div>
+    </section>
+
+    <section class="section" id="compare" aria-labelledby="compare-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="compare-title">Where Alineplane sits</h2>
+          <p>Compared to the usual paths teams take — not by vendor name, by category. Azure is production-ready today; AWS and GCP are in preview.</p>
+        </div>
+
+        <div class="compare-wrap" tabindex="0" role="region" aria-label="Category comparison">
+          <table class="compare">
+            <thead>
+              <tr>
+                <th scope="col">Dimension</th>
+                <th scope="col">Alineplane</th>
+                <th scope="col">Managed PaaS</th>
+                <th scope="col">Self-serve BYOC tools</th>
+                <th scope="col">DIY platform team</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Cloud account &amp; key ownership</th>
+                <td><strong>Yours.</strong> Your account, your keys, your bill.</td>
+                <td>Vendor-hosted. You rent the runtime.</td>
+                <td>Yours, if you wire the account correctly.</td>
+                <td>Yours — you own every decision and risk.</td>
+              </tr>
+              <tr>
+                <th scope="row">Operated for you</th>
+                <td><strong>Yes.</strong> We plan, build, and keep it running after you approve.</td>
+                <td>Vendor operates their platform; you still own app ops.</td>
+                <td>You operate it. The tool helps you click or declare.</td>
+                <td>You hire 1–2 engineers to operate it.</td>
+              </tr>
+              <tr>
+                <th scope="row">Audit-ready evidence &amp; guardrails</th>
+                <td><strong>Built in.</strong> Enforced controls, change trail, evidence packs. Your auditor certifies.</td>
+                <td>Shared-responsibility docs; evidence is often on you.</td>
+                <td>Depends what you configure and keep current.</td>
+                <td>Whatever your team builds and maintains.</td>
+              </tr>
+              <tr>
+                <th scope="row">Repo-driven setup</th>
+                <td><strong>Cited plan</strong> from a read-only GitHub scan — file and line for every resource.</td>
+                <td>Push to their buildpack or container flow.</td>
+                <td>You write manifests, pipelines, and IaC.</td>
+                <td>You design the whole path from scratch.</td>
+              </tr>
+              <tr>
+                <th scope="row">Time to first production environment</th>
+                <td><strong>Days after approval</strong> on Azure production; AWS &amp; GCP in preview.</td>
+                <td>Hours to days — if their shape fits your app.</td>
+                <td>Weeks, once someone owns the wiring.</td>
+                <td>3 to 9 months to something you’d show an auditor.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="compare-note">Managed PaaS means vendor-hosted cloud. Self-serve BYOC means you bring your own cloud and still run the day-to-day. DIY means hiring platform engineers.</p>
       </div>
     </section>
 
@@ -596,8 +675,8 @@
         </div>
 
         <div class="free-row">
-          <p><strong>Free analysis, $0.</strong> Send a repo and get a cited plan with an architecture diagram, a cloud cost estimate, and a list of anything we can’t provision yet. Then 20 minutes with our team to go through it.</p>
-          <a class="btn btn-outline" href="#hero-repo" data-focus-repo data-event="free_analysis_cta">Analyze a repo</a>
+          <p><strong>Free analysis, $0.</strong> Send a repo and get a cited plan with an architecture diagram, a cloud cost estimate, and a list of anything we can’t provision yet. Then a 15-minute SOC 2 readiness and repo scan with our team.</p>
+          <a class="btn btn-outline" href="#review" data-event="book_review_click" data-cohort-clear>Book the 15-minute scan</a>
         </div>
 
         <div class="tiers">
@@ -639,7 +718,34 @@
           </article>
         </div>
 
-        <p class="offer"><strong>Founding customers get 50% off the first 6 months</strong> in exchange for a case study. It’s limited to our first few.</p>
+        <aside class="offer" id="founding" aria-labelledby="founding-title">
+          <p class="offer-eyebrow">January 2027 Founding Cohort</p>
+          <h3 id="founding-title">3 Design Partner slots. 50% off your first 6 months.</h3>
+          <p class="offer-lede">In exchange for monthly feedback and a publishable case study after onboarding. Azure-first production; AWS and GCP in preview.</p>
+          <div class="offer-grid">
+            <div>
+              <h4>What you get</h4>
+              <ul>
+                <li>Your own cloud account — keys and bill stay with you</li>
+                <li>Enforced security guardrails from the first approve</li>
+                <li>Architecture plus compliance evidence pack</li>
+                <li>Direct CTO onboarding</li>
+              </ul>
+            </div>
+            <div>
+              <h4>What you commit to</h4>
+              <ul>
+                <li>A team at 1K+ monthly active users</li>
+                <li>A monthly feedback call</li>
+                <li>A publishable case study after onboarding</li>
+              </ul>
+            </div>
+          </div>
+          <div class="offer-actions">
+            <a class="btn btn-primary" href="#review" data-cohort="founding" data-event="founding_cohort_cta">Apply for a Design Partner slot</a>
+            <a class="btn btn-outline" href="#review" data-event="book_review_click" data-cohort-clear>Book a 15-minute readiness scan</a>
+          </div>
+        </aside>
       </div>
     </section>
 
@@ -695,7 +801,11 @@
           </details>
           <details>
             <summary>Will you make us SOC 2, HIPAA, or PCI compliant?</summary>
-            <p>We provide enforced infrastructure controls, a change trail, control mappings, and packaged evidence. Your auditor certifies you, and we never promise a date. Dedicated HIPAA and PCI clusters are available on Standard, priced after review, and included in Enterprise.</p>
+            <p>We provide enforced infrastructure controls, a change trail, control mappings, and packaged evidence. Your auditor certifies you, and we never promise a date. We do not claim SOC 2 Type I or Type II certification, or HIPAA attestation, today. Dedicated HIPAA and PCI clusters are available on Standard, priced after review, and included in Enterprise.</p>
+          </details>
+          <details>
+            <summary>What is the January 2027 Founding Cohort?</summary>
+            <p>Three Design Partner slots with 50% off the first 6 months, in exchange for monthly feedback and a publishable case study after onboarding. You get your own cloud account with enforced guardrails, an architecture and compliance evidence pack, and direct CTO onboarding. You commit to a 1K+ MAU team. Azure is production-ready; AWS and GCP are in preview.</p>
           </details>
           <details>
             <summary>Do you train models on my code?</summary>
@@ -712,14 +822,14 @@
     <section class="section ink review" id="review" aria-labelledby="review-title">
       <div class="container review-inner">
         <div class="review-copy">
-          <h2 id="review-title">Send us the repo. We’ll send back the plan.</h2>
-          <p>Book a free 20-minute infrastructure review. Here’s what happens after you hit send:</p>
+          <h2 id="review-title">Apply for a January 2027 Design Partner slot.</h2>
+          <p>Three slots left. Or book a free 15-minute SOC 2 readiness and repo scan — same form, no commitment.</p>
           <ol>
             <li>We scan the repo, read-only, and match it to a tier.</li>
             <li>You get a reply with a time and a first-pass plan, cited by file and line.</li>
-            <li>We walk through it together, including what the evidence looks like for an auditor.</li>
+            <li>We walk through readiness, evidence, and whether a Founding Cohort slot fits.</li>
           </ol>
-          <p class="fine">No commitment, and nothing gets created. Prefer email? <a href="mailto:hello@alineplane.com">hello@alineplane.com</a></p>
+          <p class="fine">Nothing gets created until you approve a plan. Prefer email? <a href="mailto:hello@alineplane.com">hello@alineplane.com</a></p>
         </div>
 
         <div class="form-card">
@@ -760,7 +870,7 @@
               <label for="website">Website</label>
               <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
             </div>
-            <button type="submit" class="btn btn-primary btn-block">Book the review</button>
+            <button type="submit" class="btn btn-primary btn-block">Apply or book the scan</button>
             <p class="signup-error" data-signup-error role="alert" hidden></p>
           </form>
           <div id="signup-success" class="signup-success" role="status" tabindex="-1" hidden>
@@ -780,9 +890,10 @@
       </a>
       <nav aria-label="Footer">
         <a href="#how-it-works">How it works</a>
+        <a href="#compare">Compare</a>
         <a href="#tiers">Pricing</a>
         <a href="#compliance">Evidence</a>
-        <a href="#review">Book a review</a>
+        <a href="#review" data-cohort="founding" data-event="founding_cohort_cta">Apply for a slot</a>
         <a href="mailto:hello@alineplane.com">hello@alineplane.com</a>
       </nav>
       <p>© 2026 Alineplane. Your cloud provider bills cloud usage. Your auditor issues certifications. Neither of those is us.</p>

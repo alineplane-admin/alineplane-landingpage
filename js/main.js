@@ -195,7 +195,7 @@ const PORTAL_ORIGIN = "";
       } catch (err) {
         showSendFailure(formError, form);
         button.disabled = false;
-        button.textContent = "Book the review";
+        button.textContent = "Apply or book the scan";
       }
     });
   }
@@ -252,13 +252,26 @@ const PORTAL_ORIGIN = "";
   function setFormContext(params, label) {
     const box = $("[data-form-context]");
     const url = new URL(window.location.href);
-    ["tier", "mau", "needs"].forEach((key) => url.searchParams.delete(key));
+    ["tier", "mau", "needs", "cohort"].forEach((key) => url.searchParams.delete(key));
     Object.entries(params || {}).forEach(([key, value]) => value && url.searchParams.set(key, value));
     // The lead payload already carries pageUrl, so the choice travels with it.
     window.history.replaceState(null, "", url);
     box.hidden = !label;
     box.dataset.label = label || "";
     $("span", box).textContent = label ? `We’ll include your pick: ${label}.` : "";
+  }
+
+  const COHORT_LABEL = "January 2027 Founding Cohort — Design Partner";
+
+  function clearCohortContext() {
+    const box = $("[data-form-context]");
+    const url = new URL(window.location.href);
+    url.searchParams.delete("cohort");
+    window.history.replaceState(null, "", url);
+    if (box.dataset.label !== COHORT_LABEL) return;
+    box.hidden = true;
+    box.dataset.label = "";
+    $("span", box).textContent = "";
   }
 
   function setupFinder() {
@@ -290,8 +303,8 @@ const PORTAL_ORIGIN = "";
       $("[data-f-why]", finder).textContent = result.why;
       $("[data-f-year]", finder).textContent = !tier ? "" :
         `${tier.plus ? "From " : ""}${usd(tier.price * 12)} a year, against $150k to $220k+ for the hire.` +
-        (tier.plus ? "" : ` Founding customers pay ${usd(tier.price / 2)}/mo for the first 6 months.`);
-      cta.textContent = tier ? `Book a review for ${tier.name}` : "Get the free analysis";
+        (tier.plus ? "" : ` January 2027 Founding Cohort pays ${usd(tier.price / 2)}/mo for the first 6 months.`);
+      cta.textContent = tier ? `Book a scan for ${tier.name}` : "Get the free analysis";
       $$(".tier").forEach((el) => el.classList.toggle("is-match", el.dataset.tier === result.tier));
     }
 
@@ -311,6 +324,13 @@ const PORTAL_ORIGIN = "";
     $$("[data-pick]").forEach((link) => link.addEventListener("click", () => {
       setFormContext({ tier: link.dataset.pick }, describe({ tier: link.dataset.pick }));
     }));
+    $$("[data-cohort]").forEach((link) => link.addEventListener("click", () => {
+      setFormContext({ cohort: link.dataset.cohort }, COHORT_LABEL);
+    }));
+    // Readiness-scan CTAs clear only a prior founding pick (form note + cohort URL).
+    $$("[data-cohort-clear]").forEach((link) => {
+      link.addEventListener("click", () => clearCohortContext());
+    });
     $("[data-form-context-clear]").addEventListener("click", () => {
       setFormContext();
       $("#repo").focus();
@@ -319,6 +339,7 @@ const PORTAL_ORIGIN = "";
     // Restore a shared or reloaded choice.
     const query = new URLSearchParams(window.location.search);
     const tier = query.get("tier");
+    const cohort = query.get("cohort");
     if (Object.prototype.hasOwnProperty.call(TIERS, tier || "")) {
       const index = MAU.indexOf(Number(query.get("mau")));
       const needs = (query.get("needs") || "").split(",").filter((n) => boxes.some((b) => b.value === n));
@@ -326,6 +347,8 @@ const PORTAL_ORIGIN = "";
       boxes.forEach((b) => (b.checked = needs.includes(b.value)));
       const restored = { tier, mau: index >= 0 ? MAU[index] : 0, needs };
       setFormContext({ tier, mau: restored.mau, needs: needs.join(",") }, describe(restored));
+    } else if (cohort === "founding") {
+      setFormContext({ cohort: "founding" }, COHORT_LABEL);
     }
 
     finder.hidden = false;

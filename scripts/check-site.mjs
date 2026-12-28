@@ -154,6 +154,39 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     assert.equal(await page.locator("#repo").inputValue(), "https://github.com/acme/app");
   });
 
+  await t("founding cohort CTAs set context; scan CTAs clear only cohort", async () => {
+    await page.locator('footer a[data-cohort="founding"]').click();
+    assert.match(await text("[data-form-context]"), /Founding Cohort/);
+    assert.match(await page.url(), /cohort=founding/);
+    await page.locator("[data-cohort-clear]").nth(1).click();
+    assert.equal(await page.locator("[data-form-context]").isHidden(), true);
+    assert.doesNotMatch(await page.url(), /cohort=/);
+    await page.locator('a[data-cohort="founding"]').first().click();
+    assert.match(await page.url(), /cohort=founding/);
+    await page.locator("[data-cohort-clear]").first().click();
+    assert.equal(await page.locator("[data-form-context]").isHidden(), true);
+    assert.doesNotMatch(await page.url(), /cohort=/);
+
+    await page.locator("[data-f-cta]").click();
+    assert.match(await text("[data-form-context]"), /Standard, 30,000 users, HIPAA/);
+    assert.match(await page.url(), /tier=standard.*mau=30000.*needs=hipaa/);
+    await page.locator("[data-cohort-clear]").first().click();
+    assert.match(await text("[data-form-context]"), /Standard, 30,000 users, HIPAA/);
+    assert.match(await page.url(), /tier=standard/);
+    assert.match(await page.url(), /mau=30000/);
+    assert.match(await page.url(), /needs=hipaa/);
+
+    await page.locator('a[data-cohort="founding"]').first().click();
+    assert.match(await page.url(), /cohort=founding/);
+    if (!(await visible("[data-next]"))) {
+      await page.locator("[data-approve]").click();
+      await page.waitForFunction(() => !document.querySelector("[data-next]").hidden);
+    }
+    await page.locator("[data-next]").click();
+    assert.match(await text("[data-form-context]"), /Founding Cohort/);
+    assert.match(await page.url(), /cohort=founding/);
+  });
+
   await t("review form validates, reports failure, then sends the same payload shape", async () => {
     await page.locator("[data-f-cta]").click();
     assert.match(await text("[data-form-context]"), /Standard, 30,000 users, HIPAA/);
