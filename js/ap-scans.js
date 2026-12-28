@@ -100,7 +100,7 @@
     const claims = claimsOf(current).sort((a, b) => ORDER[a.dataset.claim] - ORDER[b.dataset.claim]);
     setStage("build");
     if (reduced.matches) return finishBuild();
-    status.textContent = `Approved. Crossplane is creating ${plural(claims.length, "resource")} in the ${current.dataset.cloud} account.`;
+    status.textContent = `Approved. Creating ${plural(claims.length, "resource")} in the ${current.dataset.cloud} account.`;
     setApprove("Start over", false);
     claims.forEach((r, i) => {
       later(250 + i * 520, () => { setRow(r, "creating"); drawDiagram(); });

@@ -436,6 +436,140 @@ const PORTAL_ORIGIN = "";
     $$("main > section").forEach((section) => observer.observe(section));
   }
 
+  /* Reveals, demo embed, terminal, view transitions ------------------------ */
+
+  function setupReveals() {
+    const nodes = $$(".reveal, .reveal-left");
+    if (!nodes.length) return;
+    if (reduced.matches || !("IntersectionObserver" in window)) {
+      nodes.forEach((el) => el.classList.add("is-in"));
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-in");
+        observer.unobserve(entry.target);
+      });
+    }, { rootMargin: "10% 0px -4% 0px", threshold: 0.01 });
+    // Defer observe to the next frame so first paint isn't blocked by measuring.
+    requestAnimationFrame(() => nodes.forEach((el) => observer.observe(el)));
+  }
+
+  function setupDemoEmbed() {
+    const shell = $("[data-demo-shell]");
+    if (!shell) return;
+    const VIDEO_ID = "TxvaQ2jGvU4";
+    const src = `https://www.youtube-nocookie.com/embed/${VIDEO_ID}?playlist=${VIDEO_ID}&loop=1&mute=1&autoplay=1&playsinline=1&controls=0&modestbranding=1&rel=0`;
+    const facade = $("[data-demo-facade]", shell);
+
+    function mount() {
+      if (shell.querySelector("iframe")) return;
+      const iframe = document.createElement("iframe");
+      iframe.src = src;
+      iframe.title = "Two-minute Alineplane product demo";
+      iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+      iframe.referrerPolicy = "strict-origin-when-cross-origin";
+      iframe.setAttribute("allowfullscreen", "");
+      iframe.setAttribute("loading", "lazy");
+      shell.replaceChildren(iframe);
+    }
+
+    if (reduced.matches) return;
+
+    let armed = false;
+    const arm = () => { armed = window.scrollY > 48; };
+    window.addEventListener("scroll", arm, { passive: true });
+    arm();
+
+    if (!("IntersectionObserver" in window)) {
+      window.addEventListener("scroll", () => { if (window.scrollY > 48) mount(); }, { passive: true, once: true });
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      if (!armed || !entries.some((e) => e.isIntersecting && e.intersectionRatio >= 0.45)) return;
+      mount();
+      observer.disconnect();
+    }, { threshold: [0.45, 0.6, 0.8] });
+    observer.observe(shell);
+  }
+
+  function setupTerminal() {
+    const root = $("[data-terminal]");
+    const out = $("[data-terminal-out]", root);
+    if (!root || !out || reduced.matches) return;
+
+    const lines = [
+      "$ alineplane scan github.com/your-org/your-app",
+      "→ reading Dockerfiles, compose files, package manifests…",
+      "→ matching lines to cloud resources…",
+      "→ plan ready: 6 resources cited, 2 gaps called out",
+      "→ nothing created until you approve",
+    ];
+
+    let started = false;
+    async function run() {
+      if (started) return;
+      started = true;
+      out.textContent = "";
+      for (let i = 0; i < lines.length; i += 1) {
+        const line = lines[i];
+        if (i === 0) {
+          out.append("$ ");
+          for (const ch of line.slice(2)) {
+            out.append(ch);
+            await new Promise((r) => setTimeout(r, 16));
+          }
+        } else {
+          await new Promise((r) => setTimeout(r, 280));
+          out.append(`\n${line}`);
+        }
+      }
+      // Re-apply lightweight class markers for color without innerHTML thrash.
+      out.innerHTML = out.textContent
+        .split("\n")
+        .map((line, idx) => {
+          if (idx === 0) return `<span class="prompt">$</span>${line.slice(1)}`;
+          if (line.includes("plan ready")) return `<span class="ok">${line}</span>`;
+          return `<span class="out">${line}</span>`;
+        })
+        .join("\n");
+    }
+
+    if (!("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      run();
+      observer.disconnect();
+    }, { threshold: 0.4 });
+    observer.observe(root);
+  }
+
+  function setupViewTransitions() {
+    if (!document.startViewTransition || reduced.matches) return;
+    document.addEventListener("click", (event) => {
+      const link = event.target.closest('a[href^="#"]');
+      if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
+      if (link.hasAttribute("data-focus-repo")) return;
+      const id = link.hash.slice(1);
+      if (!id) return;
+      const target = document.getElementById(id) || (id === "top" ? document.body : null);
+      if (!target) return;
+      event.preventDefault();
+      const header = $(".header");
+      const offset = (header ? header.getBoundingClientRect().height : 0) + 16;
+      const go = () => {
+        if (id === "top") window.scrollTo(0, 0);
+        else {
+          const y = target.getBoundingClientRect().top + window.scrollY - offset;
+          window.scrollTo(0, Math.max(0, y));
+        }
+        history.pushState(null, "", id === "top" ? "#" : `#${id}`);
+      };
+      document.startViewTransition(go);
+    });
+  }
+
   setupAnalyticsClicks();
   setupRepoForm();
   setupSignupForm();
@@ -444,4 +578,19 @@ const PORTAL_ORIGIN = "";
   setupTrust();
   setupHeader();
   setupScrollSpy();
+  setupViewTransitions();
+
+  setupReveals();
+
+  // YouTube + terminal typing wait for intent so first paint stays light.
+  let enhanced = false;
+  function enhance() {
+    if (enhanced) return;
+    enhanced = true;
+    setupDemoEmbed();
+    setupTerminal();
+  }
+  window.addEventListener("scroll", enhance, { passive: true, once: true });
+  window.addEventListener("pointerdown", enhance, { once: true });
+  window.setTimeout(enhance, 4000);
 })();

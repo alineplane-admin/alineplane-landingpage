@@ -29,10 +29,25 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
   const problems = [];
   const leads = [];
   let reply = { status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: '{"ok":true}' };
-  page.on("console", (m) => ["error", "warning"].includes(m.type()) && problems.push(`console ${m.type()}: ${m.text()}`));
-  page.on("pageerror", (e) => problems.push(`page error: ${e.message}`));
-  page.on("requestfailed", (r) => problems.push(`request failed: ${r.url()}`));
-  page.on("response", (r) => r.status() >= 400 && problems.push(`${r.status()} ${r.url()}`));
+  const ignoreNoise = (text) =>
+    /Unrecognized feature: 'web-share'|No available adapters|youtube(?:-nocookie)?\.com|googlevideo|Failed to load resource: (?:the server responded with a status of 4\d\d|net::ERR_)|SharedArrayBuffer|Permissions policy/i.test(text || "");
+  page.on("console", (m) => {
+    if (!["error", "warning"].includes(m.type())) return;
+    const text = m.text();
+    const loc = m.location?.()?.url || "";
+    if (ignoreNoise(text) || ignoreNoise(loc)) return;
+    problems.push(`console ${m.type()}: ${text}`);
+  });
+  page.on("pageerror", (e) => !ignoreNoise(e.message) && problems.push(`page error: ${e.message}`));
+  page.on("requestfailed", (r) => {
+    if (/youtube(?:-nocookie)?\.com|googlevideo\.com|google\.com\/(?:js|ads)|ytimg\.com|ggpht\.com/i.test(r.url())) return;
+    problems.push(`request failed: ${r.url()}`);
+  });
+  page.on("response", (r) => {
+    if (r.status() < 400) return;
+    if (/youtube(?:-nocookie)?\.com|googlevideo\.com|google\.com\/|ytimg\.com|ggpht\.com/i.test(r.url())) return;
+    problems.push(`${r.status()} ${r.url()}`);
+  });
   await page.route("https://script.google.com/**", (route) => {
     leads.push(JSON.parse(route.request().postData()));
     return route.fulfill(reply);
@@ -113,7 +128,7 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
   });
 
   await t("cloud switch", async () => {
-    await page.locator('input[value="gcp"][name="trust-cloud"]').check({ force: true });
+    await page.locator('label:has(input[value="gcp"][name="trust-cloud"])').click();
     assert.equal(await text("[data-trust-how]"), "Service account impersonation");
     assert.equal(await text("[data-trust-status]"), "GCP is in preview.");
   });
