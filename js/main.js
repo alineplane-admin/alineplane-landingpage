@@ -316,6 +316,11 @@ const PORTAL_ORIGIN = "";
     $$("[data-cohort]").forEach((link) => link.addEventListener("click", () => {
       setFormContext({ cohort: link.dataset.cohort }, COHORT_LABEL);
     }));
+    // Non-cohort review CTAs must clear a prior founding pick (form note + URL).
+    $$('a[href="#review"]').forEach((link) => {
+      if (link.hasAttribute("data-cohort") || link.hasAttribute("data-pick") || link.hasAttribute("data-f-cta")) return;
+      link.addEventListener("click", () => setFormContext());
+    });
     $("[data-form-context-clear]").addEventListener("click", () => {
       setFormContext();
       $("#repo").focus();

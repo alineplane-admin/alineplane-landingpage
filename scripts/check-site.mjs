@@ -154,6 +154,20 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     assert.equal(await page.locator("#repo").inputValue(), "https://github.com/acme/app");
   });
 
+  await t("founding cohort CTAs set context; scan CTAs clear it", async () => {
+    await page.locator('footer a[data-cohort="founding"]').click();
+    assert.match(await text("[data-form-context]"), /Founding Cohort/);
+    assert.match(await page.url(), /cohort=founding/);
+    await page.locator(".offer-actions a[data-event='book_review_click']").click();
+    assert.equal(await page.locator("[data-form-context]").isHidden(), true);
+    assert.doesNotMatch(await page.url(), /cohort=/);
+    await page.locator('a[data-cohort="founding"]').first().click();
+    assert.match(await page.url(), /cohort=founding/);
+    await page.locator(".free-row a[href='#review']").click();
+    assert.equal(await page.locator("[data-form-context]").isHidden(), true);
+    assert.doesNotMatch(await page.url(), /cohort=/);
+  });
+
   await t("review form validates, reports failure, then sends the same payload shape", async () => {
     await page.locator("[data-f-cta]").click();
     assert.match(await text("[data-form-context]"), /Standard, 30,000 users, HIPAA/);
