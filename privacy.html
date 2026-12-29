@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Privacy | Alineplane</title>
+  <meta name="description" content="How the Alineplane marketing website handles the information you send us.">
+  <link rel="canonical" href="https://alineplane.com/privacy.html">
+  <meta name="robots" content="index,follow">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Alineplane">
+  <meta property="og:url" content="https://alineplane.com/privacy.html">
+  <meta property="og:title" content="Privacy | Alineplane">
+  <meta property="og:description" content="How the Alineplane marketing website handles the information you send us.">
+  <meta name="theme-color" content="#0F1A17">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="header is-scrolled" id="top">
+    <div class="container header-inner">
+      <a href="/" class="logo" aria-label="Alineplane home">
+        <img src="assets/logo/lockup-transparent-dark-bg.svg" alt="" width="180" height="43">
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="/#how-it-works">How it works</a>
+        <a href="/#tiers">Pricing</a>
+        <a href="/#faq">FAQ</a>
+        <a href="/#review">Apply</a>
+      </nav>
+      <div class="header-end">
+        <a href="/#review" class="btn btn-primary btn-sm">Apply for a slot</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="section legal" aria-labelledby="privacy-title">
+      <div class="container legal-inner">
+        <p class="legal-kicker"><a href="/">Alineplane</a> · Website privacy</p>
+        <h1 id="privacy-title">Privacy</h1>
+        <p class="legal-lede">This page describes how the public Alineplane marketing site at alineplane.com handles information. It covers this website only, not a private product portal or signed customer agreements.</p>
+        <p class="legal-meta">Last updated: December 29, 2026. Contact: <a href="mailto:hello@alineplane.com">hello@alineplane.com</a>. Based in Austin, Texas, USA.</p>
+
+        <h2>What this site does</h2>
+        <p>Alineplane is a pre-launch B2B product. The site explains the product, shows example scans of public GitHub repositories, and lets you request a Design Partner slot or a free readiness conversation.</p>
+
+        <h2>Information you send us</h2>
+        <p>If you use the review form, the browser sends:</p>
+        <ul>
+          <li>Full name</li>
+          <li>Work email</li>
+          <li>Company name</li>
+          <li>Cloud provider choice (Azure, AWS, Google Cloud, or other)</li>
+          <li>Optional public GitHub repository URL</li>
+          <li>A source label for the form (for example, that the request came from this site)</li>
+          <li>The page URL at submit time, which may include query parameters you already had in the address bar (such as a selected pricing tier, monthly-active-user estimate, needs flags, or founding-cohort marker)</li>
+        </ul>
+        <p>We use that information to reply to your request and to understand which offer or tier you were looking at. The form also includes a hidden “website” field as a basic spam check; people are not meant to fill it in.</p>
+        <p>If you start with the hero “Get my plan” field and there is no hosted analyzer yet, the repository URL is copied in your browser into the review form. Nothing is sent to our servers until you submit that form (or you email us).</p>
+        <p>If you email <a href="mailto:hello@alineplane.com">hello@alineplane.com</a>, we receive whatever you include in the message.</p>
+
+        <h2>Where that information goes</h2>
+        <ul>
+          <li><strong>Form backend.</strong> Valid form submissions are sent with a browser <code>fetch</code> to a Google Apps Script web app URL configured in this site’s JavaScript. Google receives the JSON payload described above so we can store and respond to leads.</li>
+          <li><strong>Hosting.</strong> The site is a static site published with GitHub Pages. The host and related delivery infrastructure may process standard request data such as IP address, user agent, and requested URL as part of serving the pages.</li>
+          <li><strong>Email.</strong> If sending the form fails, the page can open a pre-filled message to <a href="mailto:hello@alineplane.com">hello@alineplane.com</a> so you can send the same details yourself.</li>
+        </ul>
+        <p>We do not sell the information you submit on this form.</p>
+
+        <h2>Cookies, storage, and analytics</h2>
+        <p>This marketing site does not load Google Analytics, advertising pixels, or similar third-party trackers. On a normal visit it does not set analytics or advertising cookies, and it does not write to <code>localStorage</code> or <code>sessionStorage</code> for tracking.</p>
+        <p>The page scripts keep a small in-memory event list (<code>dataLayer</code>) and will call <code>gtag</code> only if that function already exists in the page. No analytics script is included with the site today, so those hooks do not send data to an analytics vendor unless something else adds one later.</p>
+        <p>Your browser or the hosting provider may still use technical cookies or logs that are needed to deliver the site. Because this site does not use non-essential tracking cookies today, it does not show a cookie consent banner. If that changes, this page will be updated and consent will be revisited.</p>
+
+        <h2>Third-party links and embeds</h2>
+        <p>Fonts used on the site are self-hosted. There are no third-party video or widget embeds on the page.</p>
+        <p>Links can take you to other sites, including YouTube (demo), LinkedIn (founder profile), and GitHub (cited public repositories and line references). Those sites have their own terms and privacy practices. Opening them is optional.</p>
+
+        <h2>Public repository examples</h2>
+        <p>Example scans on the homepage cite lines from public GitHub repositories at pinned commits. Those projects are not customers. Approving a plan in the on-page explorer only simulates a build in your browser.</p>
+
+        <h2>Children</h2>
+        <p>This site is aimed at business users. It is not directed at children, and we do not knowingly collect information from children through it.</p>
+
+        <h2>Your choices</h2>
+        <p>You can use the site without submitting the form. To ask about information you sent us, or to ask us to update or delete an inquiry we still have, email <a href="mailto:hello@alineplane.com">hello@alineplane.com</a>.</p>
+
+        <h2>Changes</h2>
+        <p>If how this website handles information changes in a material way, we will update this page and the “Last updated” date above.</p>
+      </div>
+    </article>
+  </main>
+
+  <footer class="footer ink">
+    <div class="container footer-inner">
+      <a href="/" class="logo" aria-label="Alineplane home">
+        <img src="assets/logo/lockup-transparent-dark-bg.svg" alt="" width="180" height="43" loading="lazy">
+      </a>
+      <nav aria-label="Footer">
+        <a href="/">Home</a>
+        <a href="/privacy.html" aria-current="page">Privacy</a>
+        <a href="mailto:hello@alineplane.com">hello@alineplane.com</a>
+      </nav>
+      <p>© 2026 Alineplane · Austin, Texas. Your cloud provider bills cloud usage. Your auditor issues certifications. Neither of those is us.</p>
+    </div>
+  </footer>
+</body>
+</html>

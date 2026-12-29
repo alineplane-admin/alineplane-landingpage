@@ -29,7 +29,7 @@ const INTENSITIES = new Set(["stealth", "balanced", "maximum", "bankrupt"]);
 
 const COPY_DIRS = ["css", "js", "assets"];
 /** Files the previous Pages copy step treated as required (cp without || true). */
-const REQUIRED_FILES = ["index.html", "og.png", "CNAME", ".nojekyll"];
+const REQUIRED_FILES = ["index.html", "privacy.html", "og.png", "CNAME", ".nojekyll"];
 /** Files the previous Pages copy step skipped when absent (`|| true`). */
 const OPTIONAL_FILES = [
   "robots.txt",
@@ -49,7 +49,8 @@ const REQUIRED_DIST_FILES = [
   "assets/fonts/inter-tight-latin.woff2",
   "assets/fonts/jetbrains-mono-latin.woff2",
 ];
-/** HTML/JS artifacts BLA hardens and verifies before publish. */
+/** HTML/JS artifacts BLA hardens and verifies before publish.
+ *  privacy.html is copied via REQUIRED_FILES but left readable (not hardened). */
 const HARDEN_TARGETS = ["index.html", "js/main.js", "js/ap-scans.js"];
 
 function loadConfigIntensity() {

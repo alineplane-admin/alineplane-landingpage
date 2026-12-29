@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Alineplane | Ready to launch? We lay the runway to production.</title>
-  <meta name="description" content="Ready to launch? Alineplane reads your GitHub repo and sets up SOC 2-ready infrastructure in your own cloud, so post-launch teams don’t need a dedicated platform engineer.">
+  <meta name="description" content="Ready to launch? Alineplane reads your GitHub repo and sets up infrastructure in your own cloud—with SOC 2-oriented controls on Standard and above—so post-launch teams don’t need a dedicated platform engineer.">
   <link rel="canonical" href="https://alineplane.com/">
   <script type="application/ld+json">
   {
@@ -22,7 +22,13 @@
           "height": 512
         },
         "email": "hello@alineplane.com",
-        "description": "Alineplane reads your GitHub repo and sets up SOC 2-ready infrastructure in your own cloud—the runway from launch to production."
+        "description": "Alineplane reads your GitHub repo and sets up infrastructure in your own cloud—with SOC 2-oriented controls on Standard and above—the runway from launch to production.",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "US"
+        }
       },
       {
         "@type": "WebSite",
@@ -53,14 +59,14 @@
   <meta property="og:site_name" content="Alineplane">
   <meta property="og:url" content="https://alineplane.com/">
   <meta property="og:title" content="Ready to launch? We lay the runway to production.">
-  <meta property="og:description" content="Alineplane reads your GitHub repo and sets up SOC 2-ready infrastructure in your own cloud, so post-launch teams don’t need a dedicated platform engineer.">
+  <meta property="og:description" content="Alineplane reads your GitHub repo and sets up infrastructure in your own cloud—with SOC 2-oriented controls on Standard and above—so post-launch teams don’t need a dedicated platform engineer.">
   <meta property="og:image" content="https://alineplane.com/og.png?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Alineplane. Ready to launch. Runway to production.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Ready to launch? We lay the runway to production.">
-  <meta name="twitter:description" content="Alineplane reads your GitHub repo and sets up SOC 2-ready infrastructure in your own cloud, so post-launch teams don’t need a dedicated platform engineer.">
+  <meta name="twitter:description" content="Alineplane reads your GitHub repo and sets up infrastructure in your own cloud—with SOC 2-oriented controls on Standard and above—so post-launch teams don’t need a dedicated platform engineer.">
   <meta name="twitter:image" content="https://alineplane.com/og.png?v=2">
   <meta name="theme-color" content="#0F1A17">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -129,7 +135,7 @@
             <h1 id="hero-title">Ready to launch? We lay the runway to production.</h1>
           </div>
           <div class="hero-side">
-            <p class="lede">Alineplane reads your GitHub repo and sets up SOC 2-ready infrastructure in your own cloud. After launch, your team doesn’t need a dedicated platform engineer.</p>
+            <p class="lede">Alineplane reads your GitHub repo and sets up infrastructure in your own cloud—with SOC 2-oriented controls on Standard and above. After launch, your team doesn’t need a dedicated platform engineer.</p>
             <form class="repo-form" id="repo-form" data-portal-path="/analyze" novalidate>
               <label class="sr-only" for="hero-repo">Public GitHub repository URL</label>
               <input id="hero-repo" name="repo" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="github.com/your-org/your-app" aria-describedby="hero-repo-error hero-fine" required>
@@ -538,7 +544,7 @@
           <div><dt>What you pay</dt><dd>Your cloud provider, directly, for what you use. Alineplane, for planning it, building it, and keeping it running.</dd></div>
           <div><dt>What we never need</dt><dd>Your application data or your users’ data. Your code never trains our models, either.</dd></div>
           <div><dt>How you’re kept separate</dt><dd>Each customer has its own provider configuration, scoped to its own account. HIPAA and PCI workloads get a dedicated cluster.</dd></div>
-          <div><dt>If you leave</dt><dd>The infrastructure stays in your account. Keep running it without us.</dd></div>
+          <div><dt>If you leave</dt><dd>Infrastructure provisioned in your cloud account stays there. You can keep running that infrastructure without us.</dd></div>
         </dl>
       </div>
     </section>
@@ -554,7 +560,7 @@
           <aside class="security-proof" id="security-proof" aria-labelledby="security-proof-title" tabindex="-1">
             <h3 id="security-proof-title">Security proof, before you trust us with a role</h3>
             <ul>
-              <li><strong>Your cloud account.</strong> Infrastructure runs in your account, on your bill. Keys stay with you.</li>
+              <li><strong>Your cloud account.</strong> App infrastructure is provisioned in your account, on your bill. Your cloud keys stay with you.</li>
               <li><strong>Federated access only.</strong> Short-lived identity (no long-lived static credentials). External Secrets Operator for secrets in-cluster.</li>
               <li><strong>You approve every change.</strong> Nothing is created or mutated until you say so.</li>
               <li><strong>Ephemeral, read-only repo analysis.</strong> We scan manifests and source; your users’ data never comes into it.</li>
@@ -589,7 +595,7 @@
           Linux Foundation Kubestronaut (CKA, CKAD, CKS, KCNA, KCSA).
           12+ years building Kubernetes, GitOps and cloud-native platforms.
           Led a Kubernetes/EKS platform migration used by 20+ engineering teams that cut deploy time ~40% and cloud spend 25%.
-          Organizer of Cloud Native Austin and the KCD Texas community.
+          Organizer of Cloud Native Austin; helps the community through KCD Texas.
         </p>
       </div>
     </section>
@@ -693,10 +699,10 @@
         </div>
 
         <div class="no-risk" aria-labelledby="no-risk-title">
-          <h3 id="no-risk-title">No-risk</h3>
+          <h3 id="no-risk-title">Clear terms to start</h3>
           <ul>
             <li>Free, read-only repo scan, no credit card</li>
-            <li>Everything runs in your own cloud account, and you keep it if you leave</li>
+            <li>Your app infrastructure is provisioned in your cloud account — you keep that if you leave</li>
             <li>Month-to-month after the founding period, cancel with 30 days’ notice</li>
           </ul>
         </div>
@@ -815,7 +821,7 @@
           </details>
           <details>
             <summary>Which clouds do you support?</summary>
-            <p>Azure first. AWS and GCP are in preview. Everything runs in your own account on all three.</p>
+            <p>Azure first. AWS and GCP are in preview. Your application infrastructure runs in your own account on all three.</p>
           </details>
           <details>
             <summary>Is cloud spend included in the price?</summary>
@@ -835,7 +841,7 @@
           </details>
           <details>
             <summary>What happens if I leave?</summary>
-            <p>Your infrastructure stays in your account, on your bill, and you can keep running it without us.</p>
+            <p>Infrastructure provisioned in your cloud account stays there, on your bill, and you can keep running that infrastructure without us.</p>
           </details>
         </div>
       </div>
@@ -860,23 +866,23 @@
             <div class="form-row">
               <label for="repo">Public GitHub repo <span class="optional">(optional)</span></label>
               <input type="text" id="repo" name="repo" inputmode="url" placeholder="github.com/org/app" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="repo-error">
-              <p class="field-error" id="repo-error" hidden></p>
+              <p class="field-error" id="repo-error" role="alert" hidden></p>
             </div>
             <div class="form-row">
               <label for="name">Full name</label>
               <input type="text" id="name" name="name" autocomplete="name" required aria-describedby="name-error">
-              <p class="field-error" id="name-error" hidden></p>
+              <p class="field-error" id="name-error" role="alert" hidden></p>
             </div>
             <div class="form-row">
               <label for="email">Work email</label>
               <input type="email" id="email" name="email" autocomplete="email" required aria-describedby="email-error">
-              <p class="field-error" id="email-error" hidden></p>
+              <p class="field-error" id="email-error" role="alert" hidden></p>
             </div>
             <div class="form-pair">
               <div class="form-row">
                 <label for="company">Company</label>
                 <input type="text" id="company" name="company" autocomplete="organization" required aria-describedby="company-error">
-                <p class="field-error" id="company-error" hidden></p>
+                <p class="field-error" id="company-error" role="alert" hidden></p>
               </div>
               <div class="form-row">
                 <label for="cloud">Cloud provider</label>
@@ -893,6 +899,7 @@
               <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
             </div>
             <button type="submit" class="btn btn-primary btn-block">Apply or book the scan</button>
+            <p class="form-consent">By submitting, you send your name, work email, company, cloud choice, and any repo URL to Alineplane so we can reply. Details are processed through our form backend (Google Apps Script). See our <a href="/privacy.html">Privacy</a> page.</p>
             <p class="signup-error" data-signup-error role="alert" hidden></p>
           </form>
           <div id="signup-success" class="signup-success" role="status" tabindex="-1" hidden>
@@ -916,9 +923,10 @@
         <a href="#tiers">Pricing</a>
         <a href="#compliance">Evidence</a>
         <a href="#review" data-cohort="founding" data-event="founding_cohort_cta">Apply for a slot</a>
+        <a href="/privacy.html">Privacy</a>
         <a href="mailto:hello@alineplane.com">hello@alineplane.com</a>
       </nav>
-      <p>© 2026 Alineplane. Your cloud provider bills cloud usage. Your auditor issues certifications. Neither of those is us.</p>
+      <p>© 2026 Alineplane · Austin, Texas. Your cloud provider bills cloud usage. Your auditor issues certifications. Neither of those is us.</p>
     </div>
   </footer>
 </body>

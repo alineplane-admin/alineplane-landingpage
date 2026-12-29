@@ -506,6 +506,11 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius
 .form-row input:hover, .form-row select:hover { border-color: var(--ink); }
 [aria-invalid="true"] { border-color: var(--accent-text) !important; }
 .field-error, .signup-error { margin-top: 6px; font-size: 0.9375rem; font-weight: 500; color: var(--accent-text); }
+.form-consent {
+  margin-top: -4px; font-size: 0.875rem; line-height: 1.45; color: var(--muted);
+}
+.form-consent a { color: var(--ink); text-decoration-color: var(--line-strong); }
+.form-consent a:hover { text-decoration-color: currentColor; }
 .form-context { padding: 10px 14px; border-radius: 8px; background: var(--mist); font-size: 0.9375rem; }
 .form-context button { padding: 4px; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
 .signup-success { padding-block: 24px; }
@@ -521,7 +526,30 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius
 .footer nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 24px; }
 .footer nav a { padding-block: 10px; color: var(--muted); text-decoration: none; }
 .footer nav a:hover { color: var(--cream); text-decoration: underline; }
+.footer nav a[aria-current="page"] { color: var(--cream); }
 .footer p { grid-column: 1 / -1; font-size: 0.9375rem; color: var(--muted); }
+
+/* Legal pages (privacy) -------------------------------------------------- */
+
+.legal { background: var(--mist); color: var(--ink); padding-block: clamp(48px, 8vw, 96px) clamp(72px, 10vw, 120px); }
+.legal-inner { max-width: 720px; }
+.legal-kicker { margin-bottom: 18px; font-size: 0.9375rem; color: var(--muted); }
+.legal-kicker a { color: var(--ink); font-weight: 600; }
+.legal h1 { font-size: clamp(2.25rem, 1.5rem + 2.4vw, 3.5rem); letter-spacing: -0.03em; }
+.legal-lede { margin-top: 20px; font-size: 1.1875rem; line-height: 1.5; color: var(--muted); }
+.legal-meta { margin-top: 14px; font-size: 0.9375rem; color: var(--muted); }
+.legal h2 {
+  margin-top: clamp(32px, 5vw, 48px); margin-bottom: 12px;
+  font-size: 1.25rem; letter-spacing: -0.015em;
+}
+.legal p, .legal li { line-height: 1.6; }
+.legal p + p { margin-top: 12px; }
+.legal ul { margin-top: 12px; padding-left: 1.2em; display: grid; gap: 8px; }
+.legal code {
+  font-family: var(--mono); font-size: 0.9em;
+  padding: 0.1em 0.35em; border-radius: 4px; background: #D9E2D9;
+}
+.legal a { color: var(--accent-text); }
 
 /* Responsive ------------------------------------------------------------- */
 
