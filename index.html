@@ -125,7 +125,7 @@
       <div class="container">
         <div class="hero-top">
           <div class="hero-lead">
-            <p class="cohort-badge">January 2027 Founding Cohort — 3 Design Partner slots</p>
+            <a href="#founding" class="cohort-badge">January 2027 Founding Cohort — 3 Design Partner slots</a>
             <h1 id="hero-title">Ready to launch? We lay the runway to production.</h1>
           </div>
           <div class="hero-side">
@@ -136,14 +136,14 @@
               <button type="submit" class="btn btn-primary" data-event="analyze_click">Get my plan</button>
               <p class="field-error" id="hero-repo-error" role="alert" hidden></p>
             </form>
-            <p class="fine" id="hero-fine">Free and read-only. Azure first, with AWS and GCP in preview.</p>
             <div class="hero-actions">
-              <a href="#review" class="demo-link" data-cohort="founding" data-event="founding_cohort_cta">Apply for a Design Partner slot</a>
+              <a href="#security-proof" class="proof-link">See exactly what we deploy →</a>
               <a href="https://www.youtube.com/watch?v=TxvaQ2jGvU4" target="_blank" rel="noopener" class="demo-link" data-event="watch_demo_click">
                 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z" fill="currentColor"/></svg>
                 Watch the 2-minute demo
               </a>
             </div>
+            <p class="fine" id="hero-fine">Free, read-only repo scan — no credit card. Azure first, with AWS and GCP in preview.</p>
           </div>
         </div>
 
@@ -551,7 +551,7 @@
           <p>We’ll never promise you a certification date. Alineplane is pre-launch: we provision controls and audit evidence; your independent auditor certifies. We do not claim SOC 2 Type I or Type II certification, or HIPAA attestation, today.</p>
         </div>
         <div class="evidence-body">
-          <aside class="security-proof" aria-labelledby="security-proof-title">
+          <aside class="security-proof" id="security-proof" aria-labelledby="security-proof-title" tabindex="-1">
             <h3 id="security-proof-title">Security proof, before you trust us with a role</h3>
             <ul>
               <li><strong>Your cloud account.</strong> Infrastructure runs in your account, on your bill. Keys stay with you.</li>
@@ -578,6 +578,19 @@
             <li><strong>Evidence packages.</strong> Change history, a control narrative, and load results. Included on Standard and Enterprise.</li>
           </ul>
         </div>
+      </div>
+    </section>
+
+    <section class="section section-tight" id="built-by" aria-labelledby="built-by-title">
+      <div class="container built-by">
+        <h2 id="built-by-title">Built by</h2>
+        <p>
+          <a href="https://www.linkedin.com/in/srihari-nagaram" target="_blank" rel="noopener">Srihari Nagaram</a>, Founder.
+          Linux Foundation Kubestronaut (CKA, CKAD, CKS, KCNA, KCSA).
+          12+ years building Kubernetes, GitOps and cloud-native platforms.
+          Led a Kubernetes/EKS platform migration used by 20+ engineering teams that cut deploy time ~40% and cloud spend 25%.
+          Organizer of Cloud Native Austin and the KCD Texas community.
+        </p>
       </div>
     </section>
 
@@ -677,6 +690,15 @@
         <div class="free-row">
           <p><strong>Free analysis, $0.</strong> Send a repo and get a cited plan with an architecture diagram, a cloud cost estimate, and a list of anything we can’t provision yet. Then a 15-minute SOC 2 readiness and repo scan with our team.</p>
           <a class="btn btn-outline" href="#review" data-event="book_review_click" data-cohort-clear>Book the 15-minute scan</a>
+        </div>
+
+        <div class="no-risk" aria-labelledby="no-risk-title">
+          <h3 id="no-risk-title">No-risk</h3>
+          <ul>
+            <li>Free, read-only repo scan, no credit card</li>
+            <li>Everything runs in your own cloud account, and you keep it if you leave</li>
+            <li>Month-to-month after the founding period, cancel with 30 days’ notice</li>
+          </ul>
         </div>
 
         <div class="tiers">

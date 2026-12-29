@@ -50,6 +50,37 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     assert.match(await page.title(), /Ready to launch\? We lay the runway to production/);
   });
 
+  await t("hero: single primary CTA, security proof, risk line", async () => {
+    assert.equal(await page.locator(".hero .btn-primary").count(), 1);
+    assert.equal(await text(".hero .btn-primary"), "Get my plan");
+    assert.equal(await page.locator('.hero a[data-cohort="founding"]').count(), 0);
+    assert.equal(await page.locator(".hero .proof-link").getAttribute("href"), "#security-proof");
+    assert.match(await text(".hero .proof-link"), /See exactly what we deploy/);
+    assert.ok(await page.locator("#security-proof").count());
+    assert.match(await text("#hero-fine"), /no credit card/);
+    assert.match(await text("#hero-fine"), /Azure first.*AWS and GCP/);
+    assert.equal(await page.locator(".hero .cohort-badge").getAttribute("href"), "#founding");
+    assert.ok(await visible('.hero a[data-event="watch_demo_click"]'));
+    assert.equal(await page.locator('#founding a[data-cohort="founding"]').count(), 1);
+  });
+
+  await t("founder strip and no-risk row", async () => {
+    assert.match(await text("#built-by-title"), /Built by/i);
+    assert.match(await text("#built-by"), /Srihari Nagaram/);
+    assert.match(await text("#built-by"), /Kubestronaut/);
+    assert.match(await text("#built-by"), /Cloud Native Austin/);
+    assert.equal(
+      await page.locator('#built-by a[href="https://www.linkedin.com/in/srihari-nagaram"]').count(),
+      1,
+    );
+    assert.match(await text("#no-risk-title"), /No-risk/i);
+    const items = await page.$$eval(".no-risk li", (lis) => lis.map((li) => li.textContent.trim()));
+    assert.equal(items.length, 3);
+    assert.match(items[0], /Free, read-only repo scan, no credit card/);
+    assert.match(items[1], /own cloud account/);
+    assert.match(items[2], /Month-to-month.*30 days/);
+  });
+
   await t("no sideways scroll", async () => {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 0);
   });
