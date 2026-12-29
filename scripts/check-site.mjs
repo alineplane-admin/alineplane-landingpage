@@ -44,6 +44,12 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
   await page.goto(url);
   await page.waitForLoadState("networkidle");
 
+  await t("hero runway messaging", async () => {
+    assert.equal(await text("#hero-title"), "Ready to launch? We lay the runway to production.");
+    assert.match(await text(".lede"), /SOC 2-ready infrastructure in your own cloud/);
+    assert.match(await page.title(), /Ready to launch\? We lay the runway to production/);
+  });
+
   await t("no sideways scroll", async () => {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 0);
   });
