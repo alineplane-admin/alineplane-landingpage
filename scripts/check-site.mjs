@@ -46,7 +46,8 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
 
   await t("hero runway messaging", async () => {
     assert.equal(await text("#hero-title"), "Ready to launch? We lay the runway to production.");
-    assert.match(await text(".lede"), /infrastructure in your own cloud—with SOC 2-oriented controls on Standard and above/);
+    assert.match(await text(".lede"), /sets up production infrastructure in your own cloud/);
+    assert.match(await text(".lede"), /SOC 2 controls are included on Standard and up/);
     assert.doesNotMatch(await text(".lede"), /sets up SOC 2-ready infrastructure/);
     assert.match(await page.title(), /Ready to launch\? We lay the runway to production/);
   });
@@ -65,37 +66,40 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     assert.equal(await page.locator('#founding a[data-cohort="founding"]').count(), 1);
   });
 
-  await t("founder strip and clear-terms row", async () => {
+  await t("founder strip and easy-to-start row", async () => {
     assert.match(await text("#built-by-title"), /Built by/i);
     assert.match(await text("#built-by"), /Srihari Nagaram/);
     assert.match(await text("#built-by"), /Kubestronaut/);
-    assert.match(await text("#built-by"), /Organizer of Cloud Native Austin; helps the community through KCD Texas/);
-    assert.doesNotMatch(await text("#built-by"), /Organizer of Cloud Native Austin and the KCD Texas community/);
+    assert.match(await text("#built-by"), /Organizer of Cloud Native Austin and active in the KCD Texas community/);
     assert.equal(
       await page.locator('#built-by a[href="https://www.linkedin.com/in/srihari-nagaram"]').count(),
       1,
     );
-    assert.match(await text("#no-risk-title"), /Clear terms to start/i);
+    assert.match(await text("#no-risk-title"), /Easy to start/i);
     const items = await page.$$eval(".no-risk li", (lis) => lis.map((li) => li.textContent.trim()));
     assert.equal(items.length, 3);
     assert.match(items[0], /Free, read-only repo scan, no credit card/);
-    assert.match(items[1], /app infrastructure is provisioned in your cloud account/);
-    assert.doesNotMatch(items[1], /Everything runs in your own cloud account/);
+    assert.match(items[1], /Everything runs in your own cloud account, and you keep it if you leave/);
     assert.match(items[2], /Month-to-month.*30 days/);
   });
 
   await t("privacy link, form consent, and Austin footer", async () => {
     assert.equal(await page.locator('footer a[href="/privacy.html"]').count(), 1);
     assert.match(await text("footer p"), /Austin, Texas/);
-    assert.match(await text(".form-consent"), /Google Apps Script/);
+    assert.match(await text(".form-consent"), /We’ll use your details to reply about your request/);
     assert.equal(await page.locator('.form-consent a[href="/privacy.html"]').count(), 1);
+    assert.match(await text(".form-consent a"), /privacy policy/i);
     const privacy = await page.request.get(new URL("/privacy.html", url).href);
     assert.equal(privacy.status(), 200);
     const privacyHtml = await privacy.text();
     assert.match(privacyHtml, /<h1[^>]*>Privacy<\/h1>/);
-    assert.match(privacyHtml, /Google Apps Script/);
-    assert.match(privacyHtml, /does not load Google Analytics/i);
+    assert.match(privacyHtml, /Last updated: December 28, 2026/);
+    assert.match(privacyHtml, /Form submissions are sent to Google/);
+    assert.match(privacyHtml, /hosted on GitHub Pages/);
+    assert.match(privacyHtml, /does not use Google Analytics/i);
+    assert.match(privacyHtml, /want us to stop following up/);
     assert.match(privacyHtml, /Austin, Texas/);
+    assert.doesNotMatch(privacyHtml, /\bfetch\b|\bdataLayer\b|\bgtag\b|localStorage|sessionStorage|\bB2B\b|\blead\b/i);
   });
 
   await t("no sideways scroll", async () => {
